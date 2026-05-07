@@ -1,3 +1,10 @@
+# Concepto Inicial del Proyecto
+
+> Documento de origen — no editar. Refleja la idea original con la que se generó el backlog.
+> Fecha: 2026-05-07
+
+---
+
 # concepto — widget-android-tasks
 
 ## Qué queremos hacer
