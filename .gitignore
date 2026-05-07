@@ -46,3 +46,20 @@ app.*.map.json
 
 # Environment — never commit real credentials
 .env
+.env.local
+.env.*.local
+!.env.example
+
+# Herramientas AI/desarrollo
+.claude/settings.local.json
+.serena/
+
+# Flutter extras
+.flutter-plugins
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+
+# OS
+Thumbs.db
+*.swo

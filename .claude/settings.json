@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter *)",
+      "Bash(dart *)",
+      "Bash(dart run build_runner *)",
+      "Bash(flutter pub get)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "WebSearch"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
