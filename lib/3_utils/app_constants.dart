@@ -1,8 +1,5 @@
-/// ============================================================
-/// APP CONSTANTS - Constantes globales de la aplicacion
-/// ============================================================
-///
-/// Centraliza todas las constantes para evitar magic numbers/strings
+// APP CONSTANTS - Constantes globales de la aplicacion
+// Centraliza todas las constantes para evitar magic numbers/strings
 
 class AppConstants {
   AppConstants._();
@@ -26,15 +23,19 @@ class AppConstants {
   static const String cacheKeyPrefix = 'cache_';
 
   // ============== UI ==============
-  static const double defaultPadding = 16.0;
-  static const double smallPadding = 8.0;
-  static const double largePadding = 24.0;
-  static const double defaultBorderRadius = 12.0;
+  static const double defaultPadding = 16;
+  static const double smallPadding = 8;
+  static const double largePadding = 24;
+  static const double defaultBorderRadius = 12;
 
   // ============== VALIDACION ==============
-  static const int minPasswordLength = 8;
   static const int maxTitleLength = 100;
-  static const int maxDescriptionLength = 500;
+
+  // ============== WIDGET ANDROID ==============
+  static const String tasksEndpoint =
+      'https://tasks.fmarcos.dev/api/v1/tasks';
+  static const String widgetName = 'TaskWidget';
+  static const String widgetDataKey = 'tasks_data';
 }
 
 /// Strings de la aplicacion (preparado para internacionalizacion)

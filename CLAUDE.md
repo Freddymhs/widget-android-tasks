@@ -55,11 +55,7 @@ Todas las dependencias se registran en `lib/injection_container.dart` → `setup
 
 ## Estado del template
 
-El template incluye archivos de ejemplo marcados con `//! DELETE`. **Todos deben reemplazarse** con la implementación real antes de considerar el código listo:
-
-- `lib/0_data/models/task_model.dart` — adaptar al schema del endpoint real
-- `lib/1_domain/entities/task_entity.dart` — reemplazar por campos: `id`, `title`, `source`, `priority`, `list`, `completed`
-- `lib/injection_container.dart` — eliminar usecases de write (solo `GetTasksUseCase`) [Supabase ya eliminado]
+Los marcadores `//! DELETE` en código son placeholders para fases posteriores (FASE_3+). Los archivos de la capa `0_data` y `1_domain` ya están implementados con el schema real.
 
 ## Widget Android nativo (pendiente)
 

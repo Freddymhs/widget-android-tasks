@@ -5,10 +5,7 @@ import '0_data/datasources/local/task_local_datasource.dart';
 import '0_data/datasources/remote/task_remote_datasource.dart';
 import '0_data/repositories/task_repository_impl.dart';
 import '1_domain/repositories/task_repository.dart';
-import '1_domain/usecases/task/create_task_usecase.dart';
-import '1_domain/usecases/task/delete_task_usecase.dart';
 import '1_domain/usecases/task/get_tasks_usecase.dart';
-import '1_domain/usecases/task/update_task_usecase.dart';
 import '2_application/bloc/task/task_bloc.dart';
 import '2_application/bloc/theme/theme_cubit.dart';
 import '3_utils/config/env_config.dart';
@@ -27,7 +24,7 @@ import '3_utils/config/env_config.dart';
 /// final bloc = getIt<TaskBloc>();
 /// ```
 
-final getIt = GetIt.instance;
+final GetIt getIt = GetIt.instance;
 
 /// Inicializa todas las dependencias
 ///
@@ -43,18 +40,16 @@ Future<void> setupServiceLocator() async {
 
   // ============== DATA SOURCES ==============
   //! DELETE - Registra tus propios DataSources aqui
-
-  getIt.registerSingleton<TaskRemoteDataSource>(
-    TaskRemoteDataSourceImpl(),
-  );
-
-  getIt.registerSingleton<TaskLocalDataSource>(
-    TaskLocalDataSourceImpl(),
-  );
+  // ignore: cascade_invocations — registros secuenciales: cada uno depende del anterior
+  getIt
+    ..registerSingleton<TaskRemoteDataSource>(TaskRemoteDataSourceImpl())
+    ..registerSingleton<TaskLocalDataSource>(
+      TaskLocalDataSourceImpl(sharedPreferences: getIt<SharedPreferences>()),
+    );
 
   // ============== REPOSITORIES ==============
   //! DELETE - Registra tus propios Repositories aqui
-
+  // ignore: cascade_invocations — depende de DataSources registrados arriba
   getIt.registerSingleton<TaskRepository>(
     TaskRepositoryImpl(
       remoteDataSource: getIt<TaskRemoteDataSource>(),
@@ -64,37 +59,16 @@ Future<void> setupServiceLocator() async {
 
   // ============== USE CASES ==============
   //! DELETE - Registra tus propios UseCases aqui
-
-  getIt.registerSingleton(
-    GetTasksUseCase(getIt<TaskRepository>()),
-  );
-
-  getIt.registerSingleton(
-    CreateTaskUseCase(getIt<TaskRepository>()),
-  );
-
-  getIt.registerSingleton(
-    UpdateTaskUseCase(getIt<TaskRepository>()),
-  );
-
-  getIt.registerSingleton(
-    DeleteTaskUseCase(getIt<TaskRepository>()),
-  );
+  // ignore: cascade_invocations — depende de TaskRepository registrado arriba
+  getIt.registerSingleton(GetTasksUseCase(getIt<TaskRepository>()));
 
   // ============== BLOCS / CUBITS ==============
-
-  // Theme Cubit - MANTENER (util para cualquier app)
-  getIt.registerSingleton(ThemeCubit());
-
-  //! DELETE - Registra tus propios BLoCs aqui
-  getIt.registerSingleton(
-    TaskBloc(
-      getTasksUseCase: getIt<GetTasksUseCase>(),
-      createTaskUseCase: getIt<CreateTaskUseCase>(),
-      updateTaskUseCase: getIt<UpdateTaskUseCase>(),
-      deleteTaskUseCase: getIt<DeleteTaskUseCase>(),
-    ),
-  );
+  // ignore: cascade_invocations — GetTasksUseCase debe estar registrado antes de TaskBloc
+  getIt
+    ..registerSingleton(ThemeCubit())
+    ..registerSingleton(
+      TaskBloc(getTasksUseCase: getIt<GetTasksUseCase>()),
+    );
 }
 
 /// Resetea todas las dependencias (util para testing)

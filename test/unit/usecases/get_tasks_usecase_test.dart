@@ -18,20 +18,33 @@ void main() {
     useCase = GetTasksUseCase(mockRepository);
   });
 
-  final tNow = DateTime(2024, 1, 15);
-  final tTasks = <TaskEntity>[
-    TaskEntity(id: '1', title: 'Task A', createdAt: tNow),
-    TaskEntity(id: '2', title: 'Task B', createdAt: tNow),
+  const tTasks = <TaskEntity>[
+    TaskEntity(
+      id: '1',
+      title: 'Task A',
+      source: 'reminders',
+      priority: 'none',
+      list: 'General',
+      completed: false,
+    ),
+    TaskEntity(
+      id: '2',
+      title: 'Task B',
+      source: 'calendar',
+      priority: 'high',
+      list: 'Work',
+      completed: true,
+    ),
   ];
 
   test('retorna lista de tareas cuando el repository responde OK', () async {
     when(() => mockRepository.getTasks()).thenAnswer(
-      (_) async => Right<Failure, List<TaskEntity>>(tTasks),
+      (_) async => const Right<Failure, List<TaskEntity>>(tTasks),
     );
 
     final result = await useCase();
 
-    expect(result, Right<Failure, List<TaskEntity>>(tTasks));
+    expect(result, const Right<Failure, List<TaskEntity>>(tTasks));
     verify(() => mockRepository.getTasks()).called(1);
   });
 
