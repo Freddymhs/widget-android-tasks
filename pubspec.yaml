@@ -1,5 +1,5 @@
-name: template_flutter_clean_arch
-description: "Template Flutter — Clean Architecture + BLoC + Supabase"
+name: widget_android_tasks
+description: "App Android — widget de tareas pendientes en pantalla de inicio"
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -16,9 +16,12 @@ dependencies:
   hydrated_bloc: ^10.1.1
   equatable: ^2.0.5
 
-  # ============== SUPABASE (Backend) ==============
-  supabase_flutter: ^2.5.0
-  supabase: ^2.4.0
+  # ============== HTTP ==============
+  http: ^1.2.0
+
+  # ============== WIDGET ANDROID ==============
+  home_widget: ^0.4.1
+  workmanager: ^0.5.2
 
   # ============== NAVIGATION ==============
   go_router: ^14.0.0

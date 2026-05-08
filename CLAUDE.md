@@ -59,8 +59,7 @@ El template incluye archivos de ejemplo marcados con `//! DELETE`. **Todos deben
 
 - `lib/0_data/models/task_model.dart` — adaptar al schema del endpoint real
 - `lib/1_domain/entities/task_entity.dart` — reemplazar por campos: `id`, `title`, `source`, `priority`, `list`, `completed`
-- `lib/injection_container.dart` — eliminar Supabase, eliminar usecases de write (solo `GetTasksUseCase`)
-- `lib/3_utils/config/supabase_config.dart` — eliminar (no se usa Supabase)
+- `lib/injection_container.dart` — eliminar usecases de write (solo `GetTasksUseCase`) [Supabase ya eliminado]
 
 ## Widget Android nativo (pendiente)
 
@@ -72,8 +71,15 @@ android/app/src/main/res/layout/task_widget.xml
 android/app/src/main/res/xml/task_widget_info.xml
 ```
 
-El bridge entre Flutter y el widget es `home_widget` (aún no agregado al `pubspec.yaml`). El refresco periódico usa `workmanager`. Ver `concepto.md` sección "Android nativo" para el detalle completo.
+El bridge entre Flutter y el widget es `home_widget`. El refresco periódico usa `workmanager`. Ver `concepto.md` sección "Android nativo" para el detalle completo.
 
 ## Variables de entorno
 
-Archivo `.env` en la raíz (ver `.env.example`). Cargado por `EnvConfig.init()`. Las variables de Supabase pueden ignorarse para este proyecto; agregar `TASKS_API_URL` cuando se externalice el endpoint.
+Archivo `.env` en la raíz (ver `.env.example`). Cargado por `EnvConfig.init()`. Variable activa: `TASKS_API_URL`.
+
+## Renombrado de paquete Flutter
+
+Al cambiar `name` en `pubspec.yaml`, actualizar en cascada:
+- Imports `package:<old_name>/` en todos los archivos `test/`
+- `web/manifest.json` → campos `name` y `short_name`
+- Cualquier artefacto de plataforma que embeba el nombre del paquete

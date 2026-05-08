@@ -3,15 +3,15 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'package:template_flutter_clean_arch/1_domain/entities/task_entity.dart';
-import 'package:template_flutter_clean_arch/1_domain/usecases/task/create_task_usecase.dart';
-import 'package:template_flutter_clean_arch/1_domain/usecases/task/delete_task_usecase.dart';
-import 'package:template_flutter_clean_arch/1_domain/usecases/task/get_tasks_usecase.dart';
-import 'package:template_flutter_clean_arch/1_domain/usecases/task/update_task_usecase.dart';
-import 'package:template_flutter_clean_arch/2_application/bloc/task/task_bloc.dart';
-import 'package:template_flutter_clean_arch/2_application/bloc/task/task_event.dart';
-import 'package:template_flutter_clean_arch/2_application/bloc/task/task_state.dart';
-import 'package:template_flutter_clean_arch/3_utils/errors/failures.dart';
+import 'package:widget_android_tasks/1_domain/entities/task_entity.dart';
+import 'package:widget_android_tasks/1_domain/usecases/task/create_task_usecase.dart';
+import 'package:widget_android_tasks/1_domain/usecases/task/delete_task_usecase.dart';
+import 'package:widget_android_tasks/1_domain/usecases/task/get_tasks_usecase.dart';
+import 'package:widget_android_tasks/1_domain/usecases/task/update_task_usecase.dart';
+import 'package:widget_android_tasks/2_application/bloc/task/task_bloc.dart';
+import 'package:widget_android_tasks/2_application/bloc/task/task_event.dart';
+import 'package:widget_android_tasks/2_application/bloc/task/task_state.dart';
+import 'package:widget_android_tasks/3_utils/errors/failures.dart';
 
 class MockGetTasksUseCase extends Mock implements GetTasksUseCase {}
 

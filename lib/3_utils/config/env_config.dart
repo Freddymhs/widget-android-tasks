@@ -8,7 +8,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// Uso:
 /// 1. Crea un archivo .env en la raiz del proyecto
 /// 2. Llama await EnvConfig.init() en main.dart
-/// 3. Accede a las variables: EnvConfig.supabaseUrl
+/// 3. Accede a las variables: EnvConfig.tasksApiUrl
 
 class EnvConfig {
   EnvConfig._();
@@ -24,21 +24,17 @@ class EnvConfig {
     }
   }
 
-  // ============== SUPABASE ==============
+  // ============== TASKS API ==============
 
-  /// URL de Supabase
-  static String get supabaseUrl =>
-      dotenv.env['SUPABASE_URL'] ?? 'https://your-project.supabase.co';
-
-  /// Anon Key de Supabase
-  static String get supabaseAnonKey =>
-      dotenv.env['SUPABASE_ANON_KEY'] ?? 'your-anon-key';
+  /// URL del endpoint de tareas
+  static String get tasksApiUrl =>
+      dotenv.env['TASKS_API_URL'] ?? 'https://tasks.fmarcos.dev/api/v1/tasks';
 
   // ============== APP CONFIG ==============
 
   /// Nombre de la app
   static String get appName =>
-      dotenv.env['APP_NAME'] ?? 'FlutterStarterCleanArch';
+      dotenv.env['APP_NAME'] ?? 'widget_android_tasks';
 
   /// Ambiente actual (development, staging, production)
   static String get appEnv => dotenv.env['APP_ENV'] ?? 'development';

@@ -1,11 +1,11 @@
 {
-    "name": "template_flutter_clean_arch",
-    "short_name": "template_flutter_clean_arch",
+    "name": "widget_android_tasks",
+    "short_name": "widget_android_tasks",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "App Android — widget de tareas pendientes en pantalla de inicio.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

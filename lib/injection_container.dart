@@ -12,7 +12,6 @@ import '1_domain/usecases/task/update_task_usecase.dart';
 import '2_application/bloc/task/task_bloc.dart';
 import '2_application/bloc/theme/theme_cubit.dart';
 import '3_utils/config/env_config.dart';
-import '3_utils/config/supabase_config.dart';
 
 /// ============================================================
 /// INJECTION CONTAINER - Configuracion de dependencias con GetIt
@@ -35,10 +34,9 @@ final getIt = GetIt.instance;
 /// Llamar en main.dart antes de runApp()
 Future<void> setupServiceLocator() async {
   // ============== EXTERNAL ==============
-  // Dependencias externas (Supabase, SharedPreferences, etc.)
+  // Dependencias externas (SharedPreferences, etc.)
 
   await EnvConfig.init();
-  await SupabaseConfig.init();
 
   final sharedPreferences = await SharedPreferences.getInstance();
   getIt.registerSingleton<SharedPreferences>(sharedPreferences);

@@ -2,10 +2,10 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'package:template_flutter_clean_arch/1_domain/entities/task_entity.dart';
-import 'package:template_flutter_clean_arch/1_domain/repositories/task_repository.dart';
-import 'package:template_flutter_clean_arch/1_domain/usecases/task/get_tasks_usecase.dart';
-import 'package:template_flutter_clean_arch/3_utils/errors/failures.dart';
+import 'package:widget_android_tasks/1_domain/entities/task_entity.dart';
+import 'package:widget_android_tasks/1_domain/repositories/task_repository.dart';
+import 'package:widget_android_tasks/1_domain/usecases/task/get_tasks_usecase.dart';
+import 'package:widget_android_tasks/3_utils/errors/failures.dart';
 
 class MockTaskRepository extends Mock implements TaskRepository {}
 

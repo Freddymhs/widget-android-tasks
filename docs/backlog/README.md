@@ -7,7 +7,7 @@ Consume `https://tasks.fmarcos.dev/api/v1/tasks`. Distribución por APK sideload
 
 | Fase | Nombre | Status | Tareas |
 |------|--------|--------|--------|
-| FASE_0 | Limpieza del Template | ⏸️ PENDIENTE | 4 |
+| FASE_0 | Limpieza del Template | ✅ COMPLETADA | 4 |
 | FASE_1 | Dominio | ⏸️ PENDIENTE | 5 |
 | FASE_2 | Capa Data | ⏸️ PENDIENTE | 3 |
 | FASE_3 | Aplicación Flutter | ⏸️ PENDIENTE | 4 |
@@ -23,6 +23,10 @@ Consume `https://tasks.fmarcos.dev/api/v1/tasks`. Distribución por APK sideload
 | `../diagrams/DIAGRAMAS_COMPONENTES.md` | Flowcharts | Topología del sistema |
 
 Referencia estructural estable. Actualizar solo si cambia la topología.
+
+## 📍 Actual
+
+FASE_1 → Tarea 1.A: TaskEntity
 
 ## Decisiones Técnicas
 
