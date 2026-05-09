@@ -57,17 +57,21 @@ Todas las dependencias se registran en `lib/injection_container.dart` → `setup
 
 Los marcadores `//! DELETE` en código son placeholders para fases posteriores (FASE_3+). Los archivos de la capa `0_data` y `1_domain` ya están implementados con el schema real.
 
-## Widget Android nativo (pendiente)
+## Widget Android nativo
 
-El widget requiere 3 archivos Kotlin/XML fuera de `lib/`:
+Implementado en:
 
 ```
-android/app/src/main/kotlin/.../TaskWidgetProvider.kt
-android/app/src/main/res/layout/task_widget.xml
-android/app/src/main/res/xml/task_widget_info.xml
+android/app/src/main/kotlin/.../TaskWidgetProvider.kt   — AppWidgetProvider principal
+android/app/src/main/kotlin/.../TaskWidgetFactory.kt    — RemoteViewsFactory (items de la lista)
+android/app/src/main/kotlin/.../TaskWidgetService.kt    — RemoteViewsService
+android/app/src/main/kotlin/.../TaskRefreshReceiver.kt  — refresh manual + auto (AlarmManager 2min)
+android/app/src/main/res/layout/task_widget.xml         — layout del widget
+android/app/src/main/res/layout/task_widget_item.xml    — layout de cada item
+android/app/src/main/res/xml/task_widget_info.xml       — metadata del widget
 ```
 
-El bridge entre Flutter y el widget es `home_widget`. El refresco periódico usa `workmanager`. Ver `concepto.md` sección "Android nativo" para el detalle completo.
+El bridge Flutter ↔ widget usa `home_widget`. Refresco periódico: `workmanager` (15min) + `AlarmManager` (2min tras tap en item). Tap en item abre Todoist (`todoist://`) o iCloud Reminders.
 
 ## Variables de entorno
 
