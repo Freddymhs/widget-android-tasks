@@ -47,6 +47,16 @@
             android:name=".TaskWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+
+        <!-- TaskWidget: receiver para refresh manual sin abrir la app -->
+        <receiver
+            android:name=".TaskRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.desarrollador.flutter_starter_clean_arch.WIDGET_REFRESH" />
+                <action android:name="com.desarrollador.flutter_starter_clean_arch.OPEN_TASK" />
+            </intent-filter>
+        </receiver>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

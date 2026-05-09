@@ -13,7 +13,25 @@ class TaskHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mis Tareas')),
+      appBar: AppBar(
+        title: const Text('Mis Tareas'),
+        actions: [
+          BlocBuilder<TaskBloc, TaskState>(
+            builder: (context, state) => IconButton(
+              icon: state is TaskLoading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh),
+              onPressed: state is TaskLoading
+                  ? null
+                  : () => context.read<TaskBloc>().add(const LoadTasksEvent()),
+            ),
+          ),
+        ],
+      ),
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
           return switch (state) {

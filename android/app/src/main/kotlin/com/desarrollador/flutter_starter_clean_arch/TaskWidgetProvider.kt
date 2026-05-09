@@ -27,7 +27,6 @@ class TaskWidgetProvider : AppWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.task_widget)
 
-        // Datos guardados por home_widget desde Flutter
         val widgetData = HomeWidgetPlugin.getData(context)
         val tasksJson = widgetData.getString(WIDGET_DATA_KEY, null)
 
@@ -36,28 +35,37 @@ class TaskWidgetProvider : AppWidgetProvider() {
         } else {
             views.setTextViewText(R.id.widget_title, TITLE_TASKS)
 
-            // Configurar el RemoteViewsService para el ListView
             val serviceIntent = Intent(context, TaskWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 putExtra(EXTRA_TASKS_JSON, tasksJson)
             }
-
             views.setRemoteAdapter(R.id.widget_list, serviceIntent)
             views.setEmptyView(R.id.widget_list, R.id.widget_title)
+
+            // Template: pasa por el receiver para abrir el link + programar refresh
+            val openTemplate = Intent(context, TaskRefreshReceiver::class.java).apply {
+                action = TaskRefreshReceiver.ACTION_OPEN_TASK
+            }
+            val openPendingIntent = PendingIntent.getBroadcast(
+                context,
+                REQUEST_CODE_ITEM,
+                openTemplate,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+            )
+            views.setPendingIntentTemplate(R.id.widget_list, openPendingIntent)
         }
 
-        // Tap en el widget abre la app
-        val launchIntent = context.packageManager
-            .getLaunchIntentForPackage(context.packageName)
-        if (launchIntent != null) {
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                REQUEST_CODE_LAUNCH,
-                launchIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            views.setOnClickPendingIntent(R.id.widget_title, pendingIntent)
+        // Tap en título → refresh inmediato
+        val refreshIntent = Intent(context, TaskRefreshReceiver::class.java).apply {
+            action = TaskRefreshReceiver.ACTION_REFRESH
         }
+        val refreshPendingIntent = PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_REFRESH,
+            refreshIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        views.setOnClickPendingIntent(R.id.widget_title, refreshPendingIntent)
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
@@ -67,6 +75,7 @@ class TaskWidgetProvider : AppWidgetProvider() {
         const val EXTRA_TASKS_JSON = "tasks_json"
         private const val TITLE_TASKS = "Tareas"
         private const val TITLE_LOADING = "Cargando tareas..."
-        private const val REQUEST_CODE_LAUNCH = 0
+        private const val REQUEST_CODE_ITEM = 1
+        private const val REQUEST_CODE_REFRESH = 2
     }
 }

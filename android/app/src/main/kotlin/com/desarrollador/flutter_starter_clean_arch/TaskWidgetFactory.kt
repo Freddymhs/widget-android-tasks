@@ -1,6 +1,7 @@
 package com.desarrollador.flutter_starter_clean_arch
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
@@ -12,7 +13,7 @@ class TaskWidgetFactory(
     private val tasksJson: String,
 ) : RemoteViewsService.RemoteViewsFactory {
 
-    private data class TaskItem(val title: String, val source: String)
+    private data class TaskItem(val id: String, val title: String, val source: String)
 
     private val tasks = mutableListOf<TaskItem>()
 
@@ -31,13 +32,25 @@ class TaskWidgetFactory(
             val task = tasks[position]
             views.setTextViewText(R.id.widget_item_title, task.title)
             views.setTextColor(R.id.widget_item_title, sourceColor(task.source))
+
+            // Fill-in: URL como extra → el receiver abre el link y programa el refresh
+            val fillIn = Intent().apply {
+                putExtra(TaskRefreshReceiver.EXTRA_URL, taskUrl(task))
+            }
+            views.setOnClickFillInIntent(R.id.widget_item_title, fillIn)
         }
         return views
     }
 
+    private fun taskUrl(task: TaskItem): String = when (task.source) {
+        "todoist"   -> "https://app.todoist.com/app/task/${task.id.removePrefix("tdo-")}"
+        "reminders" -> "https://www.icloud.com/reminders/"
+        else        -> "https://www.icloud.com/reminders/"
+    }
+
     private fun sourceColor(source: String): Int = when (source) {
-        "todoist"   -> Color.parseColor("#FF6B6B")  // rojo suave
-        "reminders" -> Color.parseColor("#74B9FF")  // azul suave
+        "todoist"   -> Color.parseColor("#FF6B6B")
+        "reminders" -> Color.parseColor("#74B9FF")
         else        -> Color.WHITE
     }
 
@@ -49,9 +62,10 @@ class TaskWidgetFactory(
             for (i in 0 until array.length()) {
                 val item = array.getJSONObject(i)
                 if (!item.optBoolean("completed", false)) {
+                    val id = item.optString("id", "")
                     val title = item.optString("title", "")
                     val source = item.optString("source", "")
-                    if (title.isNotBlank()) tasks.add(TaskItem(title, source))
+                    if (title.isNotBlank()) tasks.add(TaskItem(id, title, source))
                 }
             }
         } catch (_: JSONException) {}
