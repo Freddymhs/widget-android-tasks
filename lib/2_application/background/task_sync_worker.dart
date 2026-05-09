@@ -39,7 +39,7 @@ Future<void> _syncTasks() async {
       final tasks = result.getOrElse(() => []);
       final tasksJson = jsonEncode(
         tasks
-            .map((t) => {'title': t.title, 'completed': t.completed})
+            .map((t) => {'title': t.title, 'completed': t.completed, 'source': t.source})
             .toList(),
       );
       await HomeWidget.saveWidgetData<String>(

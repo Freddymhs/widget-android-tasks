@@ -34,7 +34,7 @@ class AppConstants {
   // ============== WIDGET ANDROID ==============
   static const String tasksEndpoint =
       'https://tasks.fmarcos.dev/api/v1/tasks';
-  static const String widgetName = 'TaskWidget';
+  static const String widgetName = 'TaskWidgetProvider';
   static const String widgetDataKey = 'tasks_data';
 
   // ============== WORKMANAGER ==============

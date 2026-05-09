@@ -42,7 +42,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   Future<void> _saveWidgetData(List<TaskEntity> tasks) async {
     final tasksJson = jsonEncode(
       tasks
-          .map((t) => {'title': t.title, 'completed': t.completed})
+          .map((t) => {'title': t.title, 'completed': t.completed, 'source': t.source})
           .toList(),
     );
     await HomeWidget.saveWidgetData<String>(
