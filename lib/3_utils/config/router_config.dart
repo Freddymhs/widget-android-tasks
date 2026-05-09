@@ -36,7 +36,6 @@ final GoRouter appRouter = GoRouter(
     ),
 
     // ============== TASK DETAIL ==============
-    //! DELETE - Este es un ejemplo de ruta con parametros
     GoRoute(
       path: AppRoutes.taskDetail,
       name: 'taskDetail',

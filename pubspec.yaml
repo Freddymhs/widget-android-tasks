@@ -20,7 +20,7 @@ dependencies:
   http: ^1.2.0
 
   # ============== WIDGET ANDROID ==============
-  home_widget: ^0.4.1
+  home_widget: ^0.9.1
   workmanager: ^0.5.2
 
   # ============== NAVIGATION ==============

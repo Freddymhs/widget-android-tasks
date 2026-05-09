@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../1_domain/entities/task_entity.dart';
 
-//! DELETE — rediseñar en FASE_3 para UI definitiva del widget
-
 class TaskCard extends StatelessWidget {
   final TaskEntity task;
   final VoidCallback? onComplete;

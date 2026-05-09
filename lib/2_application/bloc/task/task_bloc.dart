@@ -1,10 +1,13 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:convert';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:home_widget/home_widget.dart';
+
+import '../../../1_domain/entities/task_entity.dart';
 import '../../../1_domain/usecases/task/get_tasks_usecase.dart';
+import '../../../3_utils/app_constants.dart';
 import 'task_event.dart';
 import 'task_state.dart';
-
-//! DELETE — ampliar en FASE_3 con eventos definitivos
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final GetTasksUseCase getTasksUseCase;
@@ -21,9 +24,28 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
     final result = await getTasksUseCase();
 
+    // fold de dartz no admite callbacks async — extraer Right manualmente
     result.fold(
       (failure) => emit(TaskError(failure.message)),
       (tasks) => emit(TaskLoaded(tasks: tasks)),
     );
+
+    if (result.isRight()) {
+      final tasks = result.getOrElse(() => []);
+      await _saveWidgetData(tasks);
+    }
+  }
+
+  Future<void> _saveWidgetData(List<TaskEntity> tasks) async {
+    final tasksJson = jsonEncode(
+      tasks
+          .map((t) => {'title': t.title, 'completed': t.completed})
+          .toList(),
+    );
+    await HomeWidget.saveWidgetData<String>(
+      AppConstants.widgetDataKey,
+      tasksJson,
+    );
+    await HomeWidget.updateWidget(name: AppConstants.widgetName);
   }
 }

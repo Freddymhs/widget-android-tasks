@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/task/task_bloc.dart';
 import '../bloc/task/task_state.dart';
 
-//! DELETE — rediseñar en FASE_3 (la app es solo lectura, no hay detalle)
-
 class TaskDetailScreen extends StatelessWidget {
   final String taskId;
 

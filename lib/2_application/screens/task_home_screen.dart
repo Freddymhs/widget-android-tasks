@@ -7,8 +7,6 @@ import '../bloc/task/task_state.dart';
 import '../widgets/loading_widget.dart';
 import '../widgets/task_card.dart';
 
-//! DELETE — rediseñar en FASE_3 para UI definitiva
-
 class TaskHomeScreen extends StatelessWidget {
   const TaskHomeScreen({super.key});
 

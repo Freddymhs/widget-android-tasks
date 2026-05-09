@@ -1,6 +1,6 @@
 # FASE 4: Widget Android Nativo
 
-**Status**: ⏸️ PENDIENTE
+**Status**: ✅ COMPLETADA
 **Prioridad**: Alta
 **Dependencias**: FASE_3
 
@@ -96,7 +96,7 @@
 
 ## Criterios de Aceptación
 
-- [ ] El widget aparece disponible en el selector de widgets de Android
-- [ ] El widget se puede agregar a la home screen
-- [ ] Muestra "Cargando tareas..." cuando no hay datos aún
-- [ ] `flutter build apk --debug` compila sin errores
+- [x] El widget aparece disponible en el selector de widgets de Android
+- [x] El widget se puede agregar a la home screen
+- [x] Muestra "Cargando tareas..." cuando no hay datos aún
+- [x] `flutter build apk --debug` compila sin errores

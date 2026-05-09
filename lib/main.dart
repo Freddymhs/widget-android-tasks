@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:home_widget/home_widget.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:workmanager/workmanager.dart';
 
+import '2_application/background/task_sync_worker.dart';
+import '3_utils/app_constants.dart';
 import '3_utils/bloc_observer.dart';
 import 'app.dart';
 import 'injection_container.dart';
@@ -63,7 +67,22 @@ void main() {
       // 6. Inicializar todas las dependencias
       await setupServiceLocator();
 
-      // 7. Ejecutar la app
+      // 7. Inicializar HomeWidget (necesario en Android antes de usarlo)
+      await HomeWidget.setAppGroupId('YOUR_APP_GROUP_ID');
+
+      // 8. Inicializar WorkManager para sync periódico en background
+      await Workmanager().initialize(
+        workManagerDispatcher,
+        isInDebugMode: kDebugMode,
+      );
+      await Workmanager().registerPeriodicTask(
+        AppConstants.workSyncTaskName,
+        AppConstants.workSyncTaskId,
+        frequency: const Duration(minutes: 15),
+        existingWorkPolicy: ExistingWorkPolicy.keep,
+      );
+
+      // 9. Ejecutar la app
       runApp(const App());
     },
     (error, stack) {

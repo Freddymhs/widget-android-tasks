@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import '../../../1_domain/entities/task_entity.dart';
 
-//! DELETE — ampliar en FASE_3 con estados de UI definitivos
-
 sealed class TaskState extends Equatable {
   const TaskState();
 

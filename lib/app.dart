@@ -29,7 +29,6 @@ class App extends StatelessWidget {
           create: (_) => getIt<ThemeCubit>(),
         ),
 
-        //! DELETE - Agrega tus propios BLoCs/Cubits aqui
         BlocProvider<TaskBloc>(
           create: (_) => getIt<TaskBloc>(),
         ),

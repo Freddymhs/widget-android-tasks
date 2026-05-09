@@ -1,6 +1,6 @@
 # FASE 3: Aplicación Flutter
 
-**Status**: ⏸️ PENDIENTE
+**Status**: ✅ COMPLETADA
 **Prioridad**: Alta
 **Dependencias**: FASE_2
 
@@ -53,6 +53,6 @@
 
 ## Criterios de Aceptación
 
-- [ ] `flutter run` arranca sin errores
-- [ ] La pantalla principal muestra la lista de tareas del endpoint
-- [ ] `flutter analyze` sin warnings
+- [x] `flutter run` arranca sin errores
+- [x] La pantalla principal muestra la lista de tareas del endpoint
+- [x] `flutter analyze` sin warnings

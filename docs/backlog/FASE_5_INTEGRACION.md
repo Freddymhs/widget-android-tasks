@@ -1,6 +1,6 @@
 # FASE 5: Integración y APK
 
-**Status**: ⏸️ PENDIENTE
+**Status**: 🔄 EN PROGRESO (5.A y 5.B completadas; 5.C pendiente)
 **Prioridad**: Alta
 **Dependencias**: FASE_4
 

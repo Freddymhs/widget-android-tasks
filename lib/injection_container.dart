@@ -39,7 +39,6 @@ Future<void> setupServiceLocator() async {
   getIt.registerSingleton<SharedPreferences>(sharedPreferences);
 
   // ============== DATA SOURCES ==============
-  //! DELETE - Registra tus propios DataSources aqui
   // ignore: cascade_invocations — registros secuenciales: cada uno depende del anterior
   getIt
     ..registerSingleton<TaskRemoteDataSource>(TaskRemoteDataSourceImpl())
@@ -48,7 +47,6 @@ Future<void> setupServiceLocator() async {
     );
 
   // ============== REPOSITORIES ==============
-  //! DELETE - Registra tus propios Repositories aqui
   // ignore: cascade_invocations — depende de DataSources registrados arriba
   getIt.registerSingleton<TaskRepository>(
     TaskRepositoryImpl(
@@ -58,7 +56,6 @@ Future<void> setupServiceLocator() async {
   );
 
   // ============== USE CASES ==============
-  //! DELETE - Registra tus propios UseCases aqui
   // ignore: cascade_invocations — depende de TaskRepository registrado arriba
   getIt.registerSingleton(GetTasksUseCase(getIt<TaskRepository>()));
 

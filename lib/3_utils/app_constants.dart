@@ -36,6 +36,10 @@ class AppConstants {
       'https://tasks.fmarcos.dev/api/v1/tasks';
   static const String widgetName = 'TaskWidget';
   static const String widgetDataKey = 'tasks_data';
+
+  // ============== WORKMANAGER ==============
+  static const String workSyncTaskName = 'task_sync';
+  static const String workSyncTaskId = 'taskSyncTask';
 }
 
 /// Strings de la aplicacion (preparado para internacionalizacion)
