@@ -1,6 +1,6 @@
 # FASE 5: Integración y APK
 
-**Status**: 🔄 EN PROGRESO (5.A y 5.B completadas; 5.C pendiente)
+**Status**: ✅ COMPLETADA
 **Prioridad**: Alta
 **Dependencias**: FASE_4
 
@@ -61,7 +61,7 @@ await HomeWidget.updateWidget(name: AppConstants.widgetName);
 
 ## Criterios de Aceptación
 
-- [ ] Abrir la app actualiza el widget con las tareas reales
-- [ ] El widget muestra la lista de tareas en la home screen
-- [ ] WorkManager registrado (se puede verificar con `adb shell dumpsys jobscheduler`)
-- [ ] APK release compila y se instala sin errores
+- [x] Abrir la app actualiza el widget con las tareas reales
+- [x] El widget muestra la lista de tareas en la home screen
+- [x] WorkManager registrado (se puede verificar con `adb shell dumpsys jobscheduler`)
+- [x] APK release compila y se instala sin errores

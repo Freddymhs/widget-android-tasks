@@ -8,6 +8,6 @@
     "FASE_2": { "status": "completed", "tasks": 3, "total": 3 },
     "FASE_3": { "status": "completed", "tasks": 4, "total": 4 },
     "FASE_4": { "status": "completed", "tasks": 4, "total": 4 },
-    "FASE_5": { "status": "in_progress", "tasks": 2, "total": 3 }
+    "FASE_5": { "status": "completed", "tasks": 3, "total": 3 }
   }
 }
