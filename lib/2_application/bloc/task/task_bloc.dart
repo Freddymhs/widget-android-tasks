@@ -32,7 +32,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
     if (result.isRight()) {
       final tasks = result.getOrElse(() => []);
-      await _saveWidgetData(tasks);
+      // Widget update is best-effort — must not break BLoC state if plugin fails
+      try {
+        await _saveWidgetData(tasks);
+      } catch (_) {}
     }
   }
 

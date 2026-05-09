@@ -20,7 +20,9 @@ class TaskRemoteDataSourceImpl implements TaskRemoteDataSource {
   Future<List<TaskModel>> getTasks() async {
     final uri = Uri.parse(AppConstants.tasksEndpoint);
     try {
-      final response = await client.get(uri);
+      final response = await client
+          .get(uri)
+          .timeout(AppConstants.httpTimeout);
       if (response.statusCode != 200) {
         throw ServerException(
           message: 'Error del servidor: ${response.statusCode}',

@@ -67,10 +67,7 @@ void main() {
       // 6. Inicializar todas las dependencias
       await setupServiceLocator();
 
-      // 7. Inicializar HomeWidget (necesario en Android antes de usarlo)
-      await HomeWidget.setAppGroupId('YOUR_APP_GROUP_ID');
-
-      // 8. Inicializar WorkManager para sync periódico en background
+      // 7. Inicializar WorkManager para sync periódico en background
       await Workmanager().initialize(
         workManagerDispatcher,
         isInDebugMode: kDebugMode,

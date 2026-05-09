@@ -20,7 +20,10 @@ class TaskRepositoryImpl implements TaskRepository {
   Future<Either<Failure, List<TaskEntity>>> getTasks() async {
     try {
       final remoteTasks = await remoteDataSource.getTasks();
-      await localDataSource.cacheTasks(remoteTasks);
+      // Cache write is best-effort — failure must not discard successfully fetched data
+      try {
+        await localDataSource.cacheTasks(remoteTasks);
+      } catch (_) {}
       return Right(remoteTasks.map((m) => m.toEntity()).toList());
     } on NetworkException catch (e) {
       return _fallbackToCache(NetworkFailure(e.message));

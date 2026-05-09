@@ -40,6 +40,9 @@ class AppConstants {
   // ============== WORKMANAGER ==============
   static const String workSyncTaskName = 'task_sync';
   static const String workSyncTaskId = 'taskSyncTask';
+
+  // ============== HTTP ==============
+  static const Duration httpTimeout = Duration(seconds: 10);
 }
 
 /// Strings de la aplicacion (preparado para internacionalizacion)
