@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../../../3_utils/app_constants.dart';
+import '../../../3_utils/config/env_config.dart';
 import '../../../3_utils/errors/exceptions.dart';
 import '../../models/task_model.dart';
 
@@ -20,8 +21,9 @@ class TaskRemoteDataSourceImpl implements TaskRemoteDataSource {
   Future<List<TaskModel>> getTasks() async {
     final uri = Uri.parse(AppConstants.tasksEndpoint);
     try {
+      final headers = {AppConstants.apiKeyHeader: EnvConfig.tasksApiKey};
       final response = await client
-          .get(uri)
+          .get(uri, headers: headers)
           .timeout(AppConstants.httpTimeout);
       if (response.statusCode != 200) {
         throw ServerException(

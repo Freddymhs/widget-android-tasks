@@ -43,6 +43,7 @@ class AppConstants {
 
   // ============== HTTP ==============
   static const Duration httpTimeout = Duration(seconds: 10);
+  static const String apiKeyHeader = 'x-api-key';
 }
 
 /// Strings de la aplicacion (preparado para internacionalizacion)

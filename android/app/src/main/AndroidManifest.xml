@@ -48,13 +48,21 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
-        <!-- TaskWidget: receiver para refresh manual sin abrir la app -->
+        <!-- TaskWidget: tap en item → abre el link y programa refresh en 2 min -->
         <receiver
             android:name=".TaskRefreshReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.desarrollador.flutter_starter_clean_arch.WIDGET_REFRESH" />
                 <action android:name="com.desarrollador.flutter_starter_clean_arch.OPEN_TASK" />
+            </intent-filter>
+        </receiver>
+
+        <!-- home_widget: ejecuta widgetRefreshCallback (Dart) en background -->
+        <receiver
+            android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="es.antonborri.home_widget.action.BACKGROUND" />
             </intent-filter>
         </receiver>
     </application>

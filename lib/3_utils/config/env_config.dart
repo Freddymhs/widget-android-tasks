@@ -30,6 +30,9 @@ class EnvConfig {
   static String get tasksApiUrl =>
       dotenv.env['TASKS_API_URL'] ?? 'https://tasks.fmarcos.dev/api/v1/tasks';
 
+  /// API key de task-hub (header x-api-key). Sin ella la API responde 401.
+  static String get tasksApiKey => dotenv.env['TASKS_API_KEY'] ?? '';
+
   // ============== APP CONFIG ==============
 
   /// Nombre de la app

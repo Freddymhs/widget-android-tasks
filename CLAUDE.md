@@ -65,7 +65,7 @@ Implementado en:
 android/app/src/main/kotlin/.../TaskWidgetProvider.kt   — AppWidgetProvider principal
 android/app/src/main/kotlin/.../TaskWidgetFactory.kt    — RemoteViewsFactory (items de la lista)
 android/app/src/main/kotlin/.../TaskWidgetService.kt    — RemoteViewsService
-android/app/src/main/kotlin/.../TaskRefreshReceiver.kt  — refresh manual + auto (AlarmManager 2min)
+android/app/src/main/kotlin/.../TaskRefreshReceiver.kt  — tap en item: abre link + alarm de refresh a 2min
 android/app/src/main/res/layout/task_widget.xml         — layout del widget
 android/app/src/main/res/layout/task_widget_item.xml    — layout de cada item
 android/app/src/main/res/xml/task_widget_info.xml       — metadata del widget
@@ -73,9 +73,17 @@ android/app/src/main/res/xml/task_widget_info.xml       — metadata del widget
 
 El bridge Flutter ↔ widget usa `home_widget`. Refresco periódico: `workmanager` (15min) + `AlarmManager` (2min tras tap en item). Tap en item abre Todoist (`todoist://`) o iCloud Reminders.
 
+**Un solo camino a la API**: todo refresh corre `_syncTasks()` en Dart (`task_sync_worker.dart`). WorkManager lo llama cada 15 min; el tap en el título y el alarm de 2 min lo llaman vía `HomeWidgetBackgroundIntent` → `widgetRefreshCallback` (registrado en `main.dart`, requiere abrir la app una vez tras instalar). Kotlin no hace HTTP: no tiene la API key ni escribe en el archivo de prefs que lee el widget (`HomeWidgetPlugin.getData`).
+
+## Build release y dependencias dinámicas
+
+`home_widget` declara dependencias con `+` (`work-runtime-ktx:2.+`, `glance-appwidget:1.+`) y Gradle resuelve hasta alphas: el build se rompe solo con el tiempo, sin tocar el repo. `android/build.gradle.kts` las fija con `resolutionStrategy.force`. Si el release vuelve a fallar en un `:plugin:compile…` o en `checkReleaseAarMetadata`, buscar ahí primero (`./gradlew :app:dependencies --configuration releaseRuntimeClasspath`).
+
+`flutter build` con stdout redirigido a archivo (`> log`) sale con 255 sin escribir nada; usar `| cat > log`. Y `| tail` oculta el exit code: mirar `${pipestatus[1]}`.
+
 ## Variables de entorno
 
-Archivo `.env` en la raíz (ver `.env.example`). Cargado por `EnvConfig.init()`. Variable activa: `TASKS_API_URL`.
+Archivo `.env` en la raíz (ver `.env.example`). Cargado por `EnvConfig.init()` en `main` y otra vez en el worker de WorkManager (isolate aparte). Variable activa: `TASKS_API_KEY` (header `x-api-key`; task-hub responde 401 sin ella). El `.env` va empaquetado como asset: la key viaja dentro del APK, aceptable solo porque la distribución es sideload personal.
 
 ## Renombrado de paquete Flutter
 

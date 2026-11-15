@@ -9,6 +9,7 @@ import '../../0_data/datasources/local/task_local_datasource.dart';
 import '../../0_data/datasources/remote/task_remote_datasource.dart';
 import '../../0_data/repositories/task_repository_impl.dart';
 import '../../3_utils/app_constants.dart';
+import '../../3_utils/config/env_config.dart';
 
 /// Callback top-level requerido por WorkManager.
 /// Corre en un isolate separado — debe ser una función global, no un método.
@@ -23,8 +24,16 @@ void workManagerDispatcher() {
   });
 }
 
+/// Callback de home_widget: tap en el título y alarm de 2 min
+/// (TaskRefreshReceiver.kt). Mismo sync que WorkManager: un solo
+/// camino a la API.
+@pragma('vm:entry-point')
+Future<void> widgetRefreshCallback(Uri? _) => _syncTasks();
+
 Future<void> _syncTasks() async {
   try {
+    // Isolate aparte: el .env de main no existe aquí, y sin él no hay API key
+    await EnvConfig.init();
     final prefs = await SharedPreferences.getInstance();
     final localDataSource = TaskLocalDataSourceImpl(sharedPreferences: prefs);
     final remoteDataSource = TaskRemoteDataSourceImpl();

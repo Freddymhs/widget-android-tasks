@@ -56,16 +56,10 @@ class TaskWidgetProvider : AppWidgetProvider() {
         }
 
         // Tap en título → refresh inmediato
-        val refreshIntent = Intent(context, TaskRefreshReceiver::class.java).apply {
-            action = TaskRefreshReceiver.ACTION_REFRESH
-        }
-        val refreshPendingIntent = PendingIntent.getBroadcast(
-            context,
-            REQUEST_CODE_REFRESH,
-            refreshIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        views.setOnClickPendingIntent(
+            R.id.widget_title,
+            TaskRefreshReceiver.refreshPendingIntent(context),
         )
-        views.setOnClickPendingIntent(R.id.widget_title, refreshPendingIntent)
 
         appWidgetManager.updateAppWidget(appWidgetId, views)
     }
@@ -76,6 +70,5 @@ class TaskWidgetProvider : AppWidgetProvider() {
         private const val TITLE_TASKS = "Tareas"
         private const val TITLE_LOADING = "Cargando tareas..."
         private const val REQUEST_CODE_ITEM = 1
-        private const val REQUEST_CODE_REFRESH = 2
     }
 }

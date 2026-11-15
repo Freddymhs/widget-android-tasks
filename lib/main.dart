@@ -79,6 +79,9 @@ void main() {
         existingWorkPolicy: ExistingWorkPolicy.keep,
       );
 
+      // 8. Refresh desde el widget nativo (tap en título / alarm de 2 min)
+      await HomeWidget.registerInteractivityCallback(widgetRefreshCallback);
+
       // 9. Ejecutar la app
       runApp(const App());
     },
