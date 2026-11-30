@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import '2_application/background/task_sync_worker.dart';
 import '3_utils/app_constants.dart';
 import '3_utils/bloc_observer.dart';
 import 'app.dart';
+import 'desktop_app.dart';
 import 'injection_container.dart';
 
 /// ============================================================
@@ -36,20 +38,13 @@ void main() {
       // 1. Inicializar Flutter bindings
       WidgetsFlutterBinding.ensureInitialized();
 
-      // 2. Configurar HydratedBloc para persistencia de estado
-      final documentsDir = await getApplicationDocumentsDirectory();
-      final storage = await HydratedStorage.build(
-        storageDirectory: HydratedStorageDirectory(documentsDir.path),
-      );
-      HydratedBloc.storage = storage;
-
-      // 3. Configurar logging
+      // 2. Configurar logging
       _setupLogging();
 
-      // 4. Configurar BlocObserver para monitorear todos los BLoCs
+      // 3. Configurar BlocObserver para monitorear todos los BLoCs
       Bloc.observer = AppBlocObserver();
 
-      // 5. Manejar errores globales de Flutter
+      // 4. Manejar errores globales de Flutter
       FlutterError.onError = (errorDetails) {
         _logger.severe(
           'FlutterError',
@@ -63,6 +58,21 @@ void main() {
         _logger.severe('PlatformDispatcher error', error, stack);
         return true;
       };
+
+      // El escritorio no usa nada de lo que sigue: ni plugins de Android ni
+      // almacenamiento de estado (que en Linux caería en ~/Documents)
+      if (Platform.isLinux) {
+        await setupDesktopServiceLocator();
+        runApp(const DesktopApp());
+        return;
+      }
+
+      // 5. Configurar HydratedBloc para persistencia de estado
+      final documentsDir = await getApplicationDocumentsDirectory();
+      final storage = await HydratedStorage.build(
+        storageDirectory: HydratedStorageDirectory(documentsDir.path),
+      );
+      HydratedBloc.storage = storage;
 
       // 6. Inicializar todas las dependencias
       await setupServiceLocator();

@@ -1,13 +1,16 @@
 {
   "project": "widget-android-tasks",
   "tech": "Flutter/Dart + Android native widget",
-  "current_phase": "FASE_5",
+  "current_phase": "FASE_6",
+  "updated_at": "2026-11-30",
   "phases": {
     "FASE_0": { "status": "completed", "tasks": 4, "total": 4 },
     "FASE_1": { "status": "completed", "tasks": 5, "total": 5 },
     "FASE_2": { "status": "completed", "tasks": 3, "total": 3 },
     "FASE_3": { "status": "completed", "tasks": 4, "total": 4 },
     "FASE_4": { "status": "completed", "tasks": 4, "total": 4 },
-    "FASE_5": { "status": "completed", "tasks": 3, "total": 3 }
+    "FASE_5": { "status": "completed", "tasks": 3, "total": 3 },
+    "FASE_6": { "status": "partial", "tasks": 4, "total": 5 },
+    "FASE_7": { "status": "partial", "tasks": 7, "total": 8 }
   }
 }

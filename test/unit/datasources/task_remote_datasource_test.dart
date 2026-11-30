@@ -23,6 +23,18 @@ void main() {
     expect(sentHeaders[AppConstants.apiKeyHeader], _apiKey);
   });
 
+  test('solo hace GET: la app no escribe en task-hub', () async {
+    final methods = <String>[];
+    final client = MockClient((request) async {
+      methods.add(request.method);
+      return http.Response('[]', 200);
+    });
+
+    await TaskRemoteDataSourceImpl(client: client).getTasks();
+
+    expect(methods, ['GET']);
+  });
+
   test('un 401 se reporta como ServerException', () async {
     final client = MockClient((_) async => http.Response('', 401));
 

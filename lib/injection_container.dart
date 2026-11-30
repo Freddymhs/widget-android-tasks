@@ -1,14 +1,22 @@
+import 'dart:io';
+
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '0_data/datasources/local/case_folders_datasource.dart';
+import '0_data/datasources/local/presente_datasource.dart';
+import '0_data/datasources/local/snapshot_store.dart';
 import '0_data/datasources/local/task_local_datasource.dart';
 import '0_data/datasources/remote/task_remote_datasource.dart';
+import '0_data/repositories/daily_view_repository_impl.dart';
 import '0_data/repositories/task_repository_impl.dart';
 import '1_domain/repositories/task_repository.dart';
 import '1_domain/usecases/task/get_tasks_usecase.dart';
+import '2_application/bloc/daily_view/daily_view_cubit.dart';
 import '2_application/bloc/task/task_bloc.dart';
 import '2_application/bloc/theme/theme_cubit.dart';
 import '3_utils/config/env_config.dart';
+import '3_utils/config/view_config.dart';
 
 /// ============================================================
 /// INJECTION CONTAINER - Configuracion de dependencias con GetIt
@@ -66,6 +74,24 @@ Future<void> setupServiceLocator() async {
     ..registerSingleton(
       TaskBloc(getTasksUseCase: getIt<GetTasksUseCase>()),
     );
+}
+
+/// Dependencias de la vista diaria de escritorio
+Future<void> setupDesktopServiceLocator() async {
+  await EnvConfig.init();
+  final sharedPreferences = await SharedPreferences.getInstance();
+
+  getIt.registerSingleton(
+    DailyViewCubit(
+      DailyViewRepositoryImpl(
+        remote: TaskRemoteDataSourceImpl(),
+        cases: CaseFoldersDataSource(),
+        presente: PresenteDataSource(),
+        store: SnapshotStore(sharedPreferences),
+        loadConfig: () => loadViewConfig(Platform.environment),
+      ),
+    ),
+  );
 }
 
 /// Resetea todas las dependencias (util para testing)

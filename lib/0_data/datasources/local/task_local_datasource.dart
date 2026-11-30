@@ -31,18 +31,7 @@ class TaskLocalDataSourceImpl implements TaskLocalDataSource {
 
   @override
   Future<void> cacheTasks(List<TaskModel> tasks) async {
-    final jsonList = tasks
-        .map(
-          (t) => {
-            'id': t.id,
-            'title': t.title,
-            'source': t.source,
-            'priority': t.priority,
-            'list': t.list,
-            'completed': t.completed,
-          },
-        )
-        .toList();
+    final jsonList = tasks.map((t) => t.toJson()).toList();
     await sharedPreferences.setString(_kCacheKey, jsonEncode(jsonList));
   }
 }

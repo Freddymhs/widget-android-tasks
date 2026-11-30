@@ -47,7 +47,7 @@ La dependencia fluye hacia adentro: `0_data` implementa interfaces de `1_domain`
 UI Event → BLoC → UseCase → Repository (interface) → RepositoryImpl → DataSource → HTTP/Cache
 ```
 
-Los UseCases retornan `Either<Failure, T>` (dartz). El BLoC hace `.fold()` para emitir estado de error o éxito.
+Los UseCases retornan `Either<Failure, T>` (dartz). El BLoC hace `.fold()` para emitir estado de error o éxito. Excepción: la vista diaria (ver §Vista diaria).
 
 ### DI con GetIt
 
@@ -80,6 +80,16 @@ El bridge Flutter ↔ widget usa `home_widget`. Refresco periódico: `workmanage
 `home_widget` declara dependencias con `+` (`work-runtime-ktx:2.+`, `glance-appwidget:1.+`) y Gradle resuelve hasta alphas: el build se rompe solo con el tiempo, sin tocar el repo. `android/build.gradle.kts` las fija con `resolutionStrategy.force`. Si el release vuelve a fallar en un `:plugin:compile…` o en `checkReleaseAarMetadata`, buscar ahí primero (`./gradlew :app:dependencies --configuration releaseRuntimeClasspath`).
 
 `flutter build` con stdout redirigido a archivo (`> log`) sale con 255 sin escribir nada; usar `| cat > log`. Y `| tail` oculta el exit code: mirar `${pipestatus[1]}`.
+
+## Vista diaria (escritorio Linux)
+
+`main.dart` arranca `DesktopApp` en Linux, sin plugins de Android ni HydratedStorage. Pantalla de solo lectura (`daily_view*`): API de task-hub y archivos locales. Rutas y listas ocultas en `~/.config/widget-android-tasks/vista.json` (ver `vista.example.json`); el repo es público, ninguna ruta ni dato personal en el código o las pruebas. Flujo y reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`. Sus fallas son parciales: `DailyViewRepository` no retorna `Either`, entrega avisos por fuente, y `buildDailyView` es una función pura. Sus dependencias van en `setupDesktopServiceLocator()`.
+
+Nada de `home_widget` ni `workmanager` corre en Linux: `main.dart` sale antes de registrarlos, y las publicaciones al widget pasan por `android_home_widget.dart`, que no hace nada fuera de Android.
+
+```bash
+flutter build linux --release   # build/linux/x64/release/bundle/
+```
 
 ## Variables de entorno
 

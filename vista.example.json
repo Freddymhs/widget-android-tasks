@@ -1,0 +1,6 @@
+{
+  "casosDir": "~/ruta/a/la/carpeta/de/casos",
+  "casosPrefijo": "caso-",
+  "presenteArchivo": "~/ruta/a/vistas/presente.md",
+  "listasOcultas": ["Nombre de lista", "Proyecto / Sección"]
+}

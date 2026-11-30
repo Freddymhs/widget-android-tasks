@@ -18,6 +18,25 @@ flowchart LR
     Widget -->|dispara update| App
 ```
 
+## Escritorio Linux (vista diaria, solo lectura)
+
+```mermaid
+flowchart LR
+    Desktop["🖥️ DesktopApp\nDailyViewScreen"]
+    Cubit["DailyViewCubit"]
+    Repo["DailyViewRepositoryImpl"]
+    API["🌐 Tasks API"]
+    Files["📄 Archivos locales\n(carpetas de caso, presente)"]
+    Config["⚙️ vista.json"]
+    Store["Último dato bueno\n(SharedPreferences)"]
+
+    Desktop --> Cubit --> Repo
+    Repo -->|GET| API
+    Repo -->|lee| Files
+    Repo -->|lee| Config
+    Repo <--> Store
+```
+
 ## Componentes principales
 
 ```mermaid
@@ -39,7 +58,7 @@ flowchart TB
 
         subgraph Domain["1_domain"]
             UC["GetTasksUseCase\n(Either<Failure, List<TaskEntity>>)"]
-            Entity["TaskEntity\n(id, title, source, priority, list, completed)"]
+            Entity["TaskEntity\n(id, title, source, priority, list?, section?,\ndueDate?, recurring, completed)"]
         end
 
         subgraph Data["0_data"]

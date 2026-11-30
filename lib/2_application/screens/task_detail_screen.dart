@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../3_utils/daily_view_constants.dart';
 import '../bloc/task/task_bloc.dart';
 import '../bloc/task/task_state.dart';
 
@@ -41,7 +42,7 @@ class TaskDetailScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text('Fuente: ${task.source}'),
                 Text('Prioridad: ${task.priority}'),
-                Text('Lista: ${task.list}'),
+                Text('Lista: ${task.list ?? DailyViewStrings.noList}'),
                 Text('Estado: $estadoLabel'),
               ],
             ),

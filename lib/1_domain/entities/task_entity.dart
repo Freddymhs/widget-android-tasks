@@ -5,7 +5,10 @@ class TaskEntity extends Equatable {
   final String title;
   final String source;
   final String priority;
-  final String list;
+  final String? list;
+  final String? section;
+  final DateTime? dueDate;
+  final bool recurring;
   final bool completed;
 
   const TaskEntity({
@@ -13,8 +16,11 @@ class TaskEntity extends Equatable {
     required this.title,
     required this.source,
     required this.priority,
-    required this.list,
     required this.completed,
+    this.list,
+    this.section,
+    this.dueDate,
+    this.recurring = false,
   });
 
   TaskEntity copyWith({
@@ -23,6 +29,9 @@ class TaskEntity extends Equatable {
     String? source,
     String? priority,
     String? list,
+    String? section,
+    DateTime? dueDate,
+    bool? recurring,
     bool? completed,
   }) {
     return TaskEntity(
@@ -31,10 +40,23 @@ class TaskEntity extends Equatable {
       source: source ?? this.source,
       priority: priority ?? this.priority,
       list: list ?? this.list,
+      section: section ?? this.section,
+      dueDate: dueDate ?? this.dueDate,
+      recurring: recurring ?? this.recurring,
       completed: completed ?? this.completed,
     );
   }
 
   @override
-  List<Object?> get props => [id, title, source, priority, list, completed];
+  List<Object?> get props => [
+        id,
+        title,
+        source,
+        priority,
+        list,
+        section,
+        dueDate,
+        recurring,
+        completed,
+      ];
 }
