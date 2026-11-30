@@ -91,9 +91,18 @@ Nada de `home_widget` ni `workmanager` corre en Linux: `main.dart` sale antes de
 flutter build linux --release   # build/linux/x64/release/bundle/
 ```
 
+### Widget de GNOME
+
+`gnome-extension/` solo pinta el JSON de `bin/vista_json.dart`; las reglas viven en Dart (`2_application/presenters/`). Ese ejecutable se compila sin Flutter: nada que alcance `desktop_widget.dart` puede importar Flutter ni sus plugins. El widget no se desplaza: al tocar un tope, probar con datos que lo desborden qué queda fuera, no solo que quepa. Detalle en `docs/backlog/FASE_8_WIDGET_GNOME.md`.
+
+```bash
+tool/install_gnome_widget.sh                  # compila e instala para el usuario
+gjs -m gnome-extension/test/model_test.js
+```
+
 ## Variables de entorno
 
-Archivo `.env` en la raíz (ver `.env.example`). Cargado por `EnvConfig.init()` en `main` y otra vez en el worker de WorkManager (isolate aparte). Variable activa: `TASKS_API_KEY` (header `x-api-key`; task-hub responde 401 sin ella). El `.env` va empaquetado como asset: la key viaja dentro del APK, aceptable solo porque la distribución es sideload personal.
+Archivo `.env` en la raíz (ver `.env.example`). Cargado por `EnvConfig.init()` en `main` y otra vez en el worker de WorkManager (isolate aparte). Variable activa: `TASKS_API_KEY` (header `x-api-key`; task-hub responde 401 sin ella). El widget de GNOME no usa el asset: lee ese mismo archivo por el enlace `~/.config/widget-android-tasks/task-hub.env`, y ahí `TASKS_API_URL` sí manda. El `.env` va empaquetado como asset: la key viaja dentro del APK, aceptable solo porque la distribución es sideload personal.
 
 ## Renombrado de paquete Flutter
 

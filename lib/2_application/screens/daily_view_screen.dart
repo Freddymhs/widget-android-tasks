@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../3_utils/daily_view_constants.dart';
 import '../bloc/daily_view/daily_view_cubit.dart';
+import '../presenters/daily_view_presenter.dart';
 import '../widgets/daily_view/daily_view_body.dart';
-import '../widgets/daily_view/daily_view_format.dart';
 
 class DailyViewScreen extends StatefulWidget {
   const DailyViewScreen({super.key});
@@ -48,10 +48,7 @@ class _DailyViewScreenState extends State<DailyViewScreen> {
             actions: [
               if (loadedAt != null)
                 Center(
-                  child: Text(
-                    '${DailyViewStrings.updated} '
-                    '${formatTime(loadedAt)}',
-                  ),
+                  child: Text(updatedText(loadedAt)),
                 ),
               IconButton(
                 tooltip: DailyViewStrings.refresh,

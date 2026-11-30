@@ -51,6 +51,9 @@ class DailyViewStrings {
   static const String neverData = 'Sin dato anterior';
   static const String refresh = 'Actualizar';
   static const String buildFailed = 'No se pudo armar la vista';
+  static const String more = 'más';
+  static const String oneMoreOverdue = 'vencida más';
+  static const String moreOverdue = 'vencidas más';
 
   static const String noResponse = 'no responde';
   static const String originEmpty =

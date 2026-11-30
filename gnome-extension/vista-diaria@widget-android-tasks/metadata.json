@@ -1,0 +1,7 @@
+{
+  "uuid": "vista-diaria@widget-android-tasks",
+  "name": "Vista diaria",
+  "description": "Widget de escritorio, de solo lectura, con lo pendiente del día.",
+  "shell-version": ["46"],
+  "version": 1
+}

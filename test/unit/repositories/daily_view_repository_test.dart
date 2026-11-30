@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:widget_android_tasks/0_data/datasources/local/case_folders_datasource.dart';
+import 'package:widget_android_tasks/0_data/datasources/local/preferences_store.dart';
 import 'package:widget_android_tasks/0_data/datasources/local/presente_datasource.dart';
 import 'package:widget_android_tasks/0_data/datasources/local/snapshot_store.dart';
 import 'package:widget_android_tasks/0_data/datasources/remote/task_remote_datasource.dart';
@@ -24,7 +25,7 @@ class _FakeRemote implements TaskRemoteDataSource {
 }
 
 class _ReadOnlyStore extends SnapshotStore {
-  _ReadOnlyStore(super.preferences);
+  _ReadOnlyStore(super.store);
 
   @override
   Future<void> save(String key, Object data, DateTime at) async =>
@@ -60,13 +61,16 @@ void main() {
 
   tearDown(() => root.deleteSync(recursive: true));
 
+  Future<PreferencesStore> preferencesStore() async =>
+      PreferencesStore(await SharedPreferences.getInstance());
+
   Future<DailyViewRepositoryImpl> repository() async => DailyViewRepositoryImpl(
         remote: remote,
         cases: CaseFoldersDataSource(),
         presente: PresenteDataSource(),
         store: storeBroken
-            ? _ReadOnlyStore(await SharedPreferences.getInstance())
-            : SnapshotStore(await SharedPreferences.getInstance()),
+            ? _ReadOnlyStore(await preferencesStore())
+            : SnapshotStore(await preferencesStore()),
         clock: () => now,
         loadConfig: () async {
           if (configBroken) throw const FormatException('rota');

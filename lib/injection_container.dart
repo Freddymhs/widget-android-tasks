@@ -4,6 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '0_data/datasources/local/case_folders_datasource.dart';
+import '0_data/datasources/local/preferences_store.dart';
 import '0_data/datasources/local/presente_datasource.dart';
 import '0_data/datasources/local/snapshot_store.dart';
 import '0_data/datasources/local/task_local_datasource.dart';
@@ -49,7 +50,9 @@ Future<void> setupServiceLocator() async {
   // ============== DATA SOURCES ==============
   // ignore: cascade_invocations — registros secuenciales: cada uno depende del anterior
   getIt
-    ..registerSingleton<TaskRemoteDataSource>(TaskRemoteDataSourceImpl())
+    ..registerSingleton<TaskRemoteDataSource>(
+      TaskRemoteDataSourceImpl(apiKey: () => EnvConfig.tasksApiKey),
+    )
     ..registerSingleton<TaskLocalDataSource>(
       TaskLocalDataSourceImpl(sharedPreferences: getIt<SharedPreferences>()),
     );
@@ -84,10 +87,10 @@ Future<void> setupDesktopServiceLocator() async {
   getIt.registerSingleton(
     DailyViewCubit(
       DailyViewRepositoryImpl(
-        remote: TaskRemoteDataSourceImpl(),
+        remote: TaskRemoteDataSourceImpl(apiKey: () => EnvConfig.tasksApiKey),
         cases: CaseFoldersDataSource(),
         presente: PresenteDataSource(),
-        store: SnapshotStore(sharedPreferences),
+        store: SnapshotStore(PreferencesStore(sharedPreferences)),
         loadConfig: () => loadViewConfig(Platform.environment),
       ),
     ),

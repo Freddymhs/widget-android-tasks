@@ -4,15 +4,10 @@ import '../../../1_domain/entities/daily_snapshot.dart';
 import '../../../1_domain/usecases/daily_view/build_daily_view.dart';
 import '../../../3_utils/app_constants.dart';
 import '../../../3_utils/daily_view_constants.dart';
+import '../../presenters/daily_view_presenter.dart';
 import 'daily_view_format.dart';
 
 const double _maxContentWidth = 900;
-
-const Set<SourceId> _taskSources = {
-  SourceId.taskHub,
-  SourceId.todoist,
-  SourceId.reminders,
-};
 
 class DailyViewBody extends StatelessWidget {
   final DailyView view;
@@ -20,26 +15,10 @@ class DailyViewBody extends StatelessWidget {
 
   const DailyViewBody({super.key, required this.view, required this.now});
 
-  bool _affected(Set<SourceId> sources) =>
-      view.alerts.any((a) => sources.contains(a.source));
-
-  /// Una parte vacía solo dice "no hay" si sus fuentes respondieron.
-  List<Widget> _section({
-    required String title,
-    required List<Widget>? children,
-    required Set<SourceId> sources,
-    required String emptyText,
-  }) {
-    final String? note;
-    if (children == null) {
-      note = DailyViewStrings.noData;
-    } else if (children.isNotEmpty) {
-      note = null;
-    } else {
-      note = _affected(sources) ? DailyViewStrings.incomplete : emptyText;
-    }
+  List<Widget> _section(DailySection section, List<Widget>? children) {
+    final note = sectionNote(view, section, children?.length);
     return [
-      _SectionTitle(title),
+      _SectionTitle(section.title),
       if (note != null) ListTile(dense: true, title: Text(note)),
       ...?children,
     ];
@@ -58,26 +37,18 @@ class DailyViewBody extends StatelessWidget {
             children: [
               for (final alert in view.alerts) _AlertTile(alert, now),
               ..._section(
-                title: DailyViewStrings.presente,
-                sources: {SourceId.presente},
-                emptyText: DailyViewStrings.noPresente,
-                children: view.presente
+                DailySection.presente,
+                view.presente
                     ?.map((line) => ListTile(dense: true, title: Text(line)))
                     .toList(),
               ),
               ..._section(
-                title: DailyViewStrings.dated,
-                sources: {..._taskSources, SourceId.cases},
-                emptyText: DailyViewStrings.noDated,
-                children: [
-                  for (final item in view.dated) _DatedTile(item, now),
-                ],
+                DailySection.dated,
+                [for (final item in view.dated) _DatedTile(item, now)],
               ),
               ..._section(
-                title: DailyViewStrings.cases,
-                sources: {SourceId.cases},
-                emptyText: DailyViewStrings.noCases,
-                children: view.cases?.map((item) {
+                DailySection.cases,
+                view.cases?.map((item) {
                   final date = item.nextStepDate;
                   return ListTile(
                     dense: true,
@@ -89,19 +60,15 @@ class DailyViewBody extends StatelessWidget {
                 }).toList(),
               ),
               ..._section(
-                title: DailyViewStrings.lists,
-                sources: _taskSources,
-                emptyText: DailyViewStrings.noLists,
-                children: lists == null
+                DailySection.lists,
+                lists == null
                     ? null
                     : [for (final group in lists) _GroupTile(group, now)],
               ),
               if (view.hiddenCount > 0)
                 ListTile(
                   dense: true,
-                  title: Text(
-                    '${DailyViewStrings.hiddenLists}: ${view.hiddenCount}',
-                  ),
+                  title: Text(hiddenListsText(view.hiddenCount)),
                 ),
             ],
           ),
@@ -134,23 +101,13 @@ class _AlertTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final at = alert.lastDataAt;
-    // La configuración no es un dato con hora.
-    final String suffix;
-    if (alert.source == SourceId.config) {
-      suffix = '';
-    } else if (at == null) {
-      suffix = '. ${DailyViewStrings.neverData}';
-    } else {
-      suffix = '. ${DailyViewStrings.lastData}: ${formatMoment(at, now)}';
-    }
     return Card(
       color: colors.errorContainer,
       child: ListTile(
         dense: true,
         leading: Icon(Icons.warning_amber, color: colors.onErrorContainer),
         title: Text(
-          '${alert.source.label}: ${alert.problem}$suffix',
+          alertText(alert, now),
           style: TextStyle(color: colors.onErrorContainer),
         ),
       ),
@@ -166,13 +123,12 @@ class _DatedTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final day = formatDay(item.day, now);
     return ListTile(
       dense: true,
       title: Text(item.title),
       subtitle: Text(item.origin),
       trailing: Text(
-        item.overdue ? '${DailyViewStrings.overdue} $day' : day,
+        datedDay(item, now),
         style: item.overdue
             ? TextStyle(color: Theme.of(context).colorScheme.error)
             : null,

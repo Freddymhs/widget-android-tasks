@@ -47,15 +47,15 @@ class ViewConfig {
 }
 
 /// Una variable vacía cuenta como no definida (regla de XDG).
-String? _envValue(Map<String, String> env, String name) {
+String? envValue(Map<String, String> env, String name) {
   final value = env[name];
   return value == null || value.isEmpty ? null : value;
 }
 
 String viewConfigPath(Map<String, String> env) {
-  final explicit = _envValue(env, DailyViewConstants.configEnvVar);
+  final explicit = envValue(env, DailyViewConstants.configEnvVar);
   if (explicit != null) return explicit;
-  final base = _envValue(env, DailyViewConstants.xdgConfigEnvVar) ??
+  final base = envValue(env, DailyViewConstants.xdgConfigEnvVar) ??
       '${env[DailyViewConstants.homeEnvVar]}/.config';
   return '$base/${DailyViewConstants.configRelativePath}';
 }

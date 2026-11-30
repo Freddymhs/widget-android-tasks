@@ -34,7 +34,9 @@ Future<void> _syncTasks() async {
     await EnvConfig.init();
     final prefs = await SharedPreferences.getInstance();
     final localDataSource = TaskLocalDataSourceImpl(sharedPreferences: prefs);
-    final remoteDataSource = TaskRemoteDataSourceImpl();
+    final remoteDataSource = TaskRemoteDataSourceImpl(
+      apiKey: () => EnvConfig.tasksApiKey,
+    );
     final repository = TaskRepositoryImpl(
       remoteDataSource: remoteDataSource,
       localDataSource: localDataSource,

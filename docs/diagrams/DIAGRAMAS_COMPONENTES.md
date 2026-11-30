@@ -28,7 +28,7 @@ flowchart LR
     API["🌐 Tasks API"]
     Files["📄 Archivos locales\n(carpetas de caso, presente)"]
     Config["⚙️ vista.json"]
-    Store["Último dato bueno\n(SharedPreferences)"]
+    Store["Último dato bueno\n(SharedPreferences en la app,\narchivos en el widget)"]
 
     Desktop --> Cubit --> Repo
     Repo -->|GET| API
@@ -110,4 +110,15 @@ sequenceDiagram
     Worker->>HW: updateWidget()
     HW->>Widget: onUpdate()
     Widget->>Widget: renderiza lista
+```
+
+## Widget de escritorio (GNOME)
+
+```mermaid
+flowchart LR
+    Ext["Extensión de GNOME\n(capa de fondo, solo pinta)"] -->|lanza cada pocos minutos| Exe["vista-json\n(Dart sin Flutter)"]
+    Exe -->|JSON por stdout| Ext
+    Exe --> API["task-hub (solo GET)"]
+    Exe --> Files["casos y presente.md\n(solo lectura)"]
+    Exe <--> Cache["último dato\n(~/.cache)"]
 ```

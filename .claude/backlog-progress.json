@@ -11,6 +11,7 @@
     "FASE_4": { "status": "completed", "tasks": 4, "total": 4 },
     "FASE_5": { "status": "completed", "tasks": 3, "total": 3 },
     "FASE_6": { "status": "partial", "tasks": 4, "total": 5 },
-    "FASE_7": { "status": "partial", "tasks": 7, "total": 8 }
+    "FASE_7": { "status": "partial", "tasks": 7, "total": 8 },
+    "FASE_8": { "status": "partial", "tasks": 4, "total": 5 }
   }
 }
