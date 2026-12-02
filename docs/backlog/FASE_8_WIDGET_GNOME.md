@@ -25,7 +25,13 @@ Las reglas quedan en Dart: las comparten la app y el widget (`daily_view_present
   muestran solo el conteo.
 - «Con fecha» tiene dos topes (5 vencidas; 8 de hoy y próximas): lo vencido no tapa lo de hoy. «Casos» y
   «Listas» ceden filas cuando lo de arriba ocupa más.
-- Tras cambiar código: volver a correr el instalador y reiniciar la sesión.
+## Cómo se opera (sin IA)
+
+- **Encendido:** lo deja hecho `tool/install_gnome_widget.sh`; arranca solo en cada inicio de sesión. Comprobar: `gnome-extensions info vista-diaria@widget-android-tasks` debe decir `State: ACTIVE`. Apagar: `gnome-extensions disable vista-diaria@widget-android-tasks`.
+- **Qué lee:** carpeta de casos, archivo «presente» y listas ocultas, en `~/.config/widget-android-tasks/vista.json` (fuera del repo). Si se mueve una carpeta, se cambia ahí.
+- **Qué muestra y cómo:** las reglas viven en `lib/` (Dart), compartidas con la app de ventana. El dibujo vive en `gnome-extension/`.
+- **Desplegar un cambio:** correr `tool/install_gnome_widget.sh` (único camino; no hay CI para esto). Un cambio en Dart debería verse en el siguiente refresco (≤5 min), porque la extensión vuelve a ejecutar `vista-json`; un cambio en `gnome-extension/*.js` pide cerrar sesión. Ninguno de los dos está probado en la sesión real.
+- **Qué versión corre:** comparar `git log -1` del repo con la fecha de `~/.local/share/gnome-shell/extensions/vista-diaria@widget-android-tasks/vista-json`; si el repo es más nuevo, falta correr el instalador. La app de ventana se compila aparte: `flutter build linux --release`.
 
 ## Tareas
 

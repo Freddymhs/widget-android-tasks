@@ -8,8 +8,7 @@ readonly UUID="vista-diaria@widget-android-tasks"
 readonly REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly DEST="${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID"
 readonly CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/widget-android-tasks"
-readonly SCHEMA="org.gnome.shell"
-readonly KEY="enabled-extensions"
+readonly DCONF_KEY="/org/gnome/shell/enabled-extensions"
 
 mkdir -p "$DEST" "$CONFIG"
 cp "$REPO/gnome-extension/$UUID"/{metadata.json,extension.js,model.js,render.js,stylesheet.css} "$DEST/"
@@ -22,15 +21,28 @@ if [[ -L "$env_link" || ! -e "$env_link" ]]; then
 fi
 [[ -e "$CONFIG/vista.json" ]] || echo "AVISO: falta $CONFIG/vista.json (ver vista.example.json)"
 
-enabled="$(gsettings get "$SCHEMA" "$KEY")"
+# El interruptor es la lista de dconf que lee GNOME Shell en cada inicio de sesión.
+# Se escribe con dconf (la misma base que lee el Shell) y se comprueba al final.
+enabled="$(dconf read "$DCONF_KEY")"
 if [[ "$enabled" != *"'$UUID'"* ]]; then
   if [[ "$enabled" == *"'"* ]]; then
     updated="${enabled%]}, '$UUID']"
   else
     updated="['$UUID']"
   fi
-  gsettings set "$SCHEMA" "$KEY" "$updated"
+  dconf write "$DCONF_KEY" "$updated"
 fi
 
+# Si la sesión ya conoce la extensión se activa ahora; si es la primera instalación,
+# en Wayland se activa al volver a iniciar sesión.
+gnome-extensions enable "$UUID" 2>/dev/null || true
+
+if [[ "$(dconf read "$DCONF_KEY")" != *"'$UUID'"* ]]; then
+  echo "ERROR: $UUID no quedó en $DCONF_KEY: no arrancará solo." >&2
+  exit 1
+fi
+estado="$(gnome-extensions info "$UUID" 2>/dev/null | awk '/State:/ {print $2}')"
+
 echo "Instalada en $DEST"
-echo "Para verla: cierra sesión y vuelve a entrar."
+echo "Arranca sola en cada inicio de sesión. Estado en esta sesión: ${estado:-desconocido}"
+[[ "$estado" == "ACTIVE" ]] || echo "Si no es ACTIVE: cierra sesión y vuelve a entrar."
