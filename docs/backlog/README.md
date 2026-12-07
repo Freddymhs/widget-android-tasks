@@ -16,15 +16,17 @@ Consume `https://tasks.fmarcos.dev/api/v1/tasks`. Distribución por APK sideload
 | FASE_6 | [Auth por API key](FASE_6_AUTH_API_KEY.md) | 🔄 EN PROGRESO | 5 |
 | FASE_7 | [Vista diaria en escritorio Linux](FASE_7_VISTA_DIARIA_LINUX.md) | 🔄 EN PROGRESO | 8 |
 | FASE_8 | [Widget de escritorio en GNOME](FASE_8_WIDGET_GNOME.md) | 🔄 EN PROGRESO | 5 |
+| FASE_9 | [La vista muestra lo valioso](FASE_9_VISTA_DE_LO_VALIOSO.md) | 🔄 EN PROGRESO | 5 |
 
-**Total: ~41 tareas**
+**Total: ~46 tareas**
 
 ## Estado
 
 FASE_0–5 completas: APK instalado y funcionando en Redmi Note 11S 5G (Android 13).
 FASE_6 abierta: task-hub pasa a exigir `x-api-key` y el APK actual no la manda.
 FASE_7 abierta: falta instalar la vista diaria en el escritorio.
-FASE_8 abierta: widget instalado; falta verlo tras volver a iniciar sesión.
+FASE_8 abierta: widget instalado; la tarjeta «Ahora» está hecha y falta instalarla y verla tras volver a iniciar sesión.
+FASE_9 abierta: reglas y pruebas hechas; falta instalar.
 
 ## Diagramas de Referencia
 

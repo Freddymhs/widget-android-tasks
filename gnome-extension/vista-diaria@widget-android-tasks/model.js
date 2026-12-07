@@ -3,27 +3,67 @@
 
 // Igual que DesktopWidgetConstants.schema.
 const SCHEMA = 1;
+// Igual que RoutineConstants.schema.
+const WHEEL_SCHEMA = 1;
 const RETRY_SECONDS = 60;
 
 const FALLBACK_TITLE = 'Vista diaria';
+const WHEEL_TITLE = 'Ahora';
 const FAILED = 'No se pudo actualizar';
 const KEPT = 'Se muestra el último dato.';
 const NEVER = 'Sin dato anterior.';
 
-export const parseDocument = text => {
+const parse = (text, schema, hasContent) => {
     const document = JSON.parse(text);
-    const usable = document?.schema === SCHEMA &&
-        Array.isArray(document.blocks) &&
+    const usable = document?.schema === schema &&
         Number.isInteger(document.refreshSeconds) &&
-        document.refreshSeconds > 0;
+        document.refreshSeconds > 0 &&
+        hasContent(document);
     if (!usable)
         throw new Error('formato inesperado');
     return document;
 };
 
+const failure = (last, reason) =>
+    `${FAILED} (${reason}). ${last ? KEPT : NEVER}`;
+
+export const parseDocument = text =>
+    parse(text, SCHEMA, document => Array.isArray(document.blocks));
+
+// Sin archivo de avisos (`hidden`) o con él ilegible (`alert`) no hay rueda.
+// Lo anterior al primer encabezado (avisos) va a lo ancho; el resto, en
+// columnas: empieza otra donde un encabezado lo pide.
+export const splitColumns = blocks => {
+    const preamble = [];
+    const columns = [];
+    blocks.forEach(item => {
+        const heading = item.kind === 'heading';
+        if (heading && (item.newColumn || columns.length === 0))
+            columns.push([item]);
+        else
+            (columns.at(-1) ?? preamble).push(item);
+    });
+    return {preamble, columns};
+};
+
+export const parseWheelDocument = text =>
+    parse(text, WHEEL_SCHEMA, ({hidden, alert, wheel, marks, current}) => {
+        if (hidden === true || typeof alert === 'string')
+            return true;
+        return Array.isArray(wheel) && Array.isArray(marks) &&
+            (current === undefined || Array.isArray(current.entries));
+    });
+
+export const failedWheelDocument = (last, reason) => ({
+    schema: WHEEL_SCHEMA,
+    title: WHEEL_TITLE,
+    ...(last?.hidden ? {} : last),
+    refreshSeconds: RETRY_SECONDS,
+    alert: failure(last, reason),
+});
+
 export const failedDocument = (last, reason) => {
-    const suffix = last ? KEPT : NEVER;
-    const alert = {kind: 'alert', text: `${FAILED} (${reason}). ${suffix}`};
+    const alert = {kind: 'alert', text: failure(last, reason)};
     return {
         schema: SCHEMA,
         refreshSeconds: RETRY_SECONDS,

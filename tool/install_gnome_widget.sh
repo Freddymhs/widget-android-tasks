@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila el ejecutable de la vista e instala la extensión de GNOME para el
+# Compila los ejecutables de las dos tarjetas e instala la extensión de GNOME para el
 # usuario actual, sin privilegios. La clave no se copia: queda un enlace al .env.
 # En Wayland, GNOME carga una extensión nueva al volver a iniciar sesión.
 set -euo pipefail
@@ -11,8 +11,9 @@ readonly CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/widget-android-tasks"
 readonly DCONF_KEY="/org/gnome/shell/enabled-extensions"
 
 mkdir -p "$DEST" "$CONFIG"
-cp "$REPO/gnome-extension/$UUID"/{metadata.json,extension.js,model.js,render.js,stylesheet.css} "$DEST/"
+cp "$REPO/gnome-extension/$UUID"/{metadata.json,stylesheet.css,*.js} "$DEST/"
 (cd "$REPO" && dart compile exe bin/vista_json.dart -o "$DEST/vista-json")
+(cd "$REPO" && dart compile exe bin/ahora_json.dart -o "$DEST/ahora-json")
 
 # Un archivo propio no se pisa.
 env_link="$CONFIG/task-hub.env"

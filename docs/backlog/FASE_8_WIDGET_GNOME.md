@@ -21,17 +21,28 @@ Las reglas quedan en Dart: las comparten la app y el widget (`daily_view_present
 - Configuración: `~/.config/widget-android-tasks/vista.json`; la clave, en `task-hub.env` (enlace al `.env`).
 - Último dato: `~/.cache/widget-android-tasks/`.
 - Se actualiza cada 5 minutos; con algún aviso, cada minuto.
-- Sin desplazamiento ni clics: «Con fecha», «Casos» y «Listas» tienen tope y dicen «+N más». Las listas
-  muestran solo el conteo.
-- «Con fecha» tiene dos topes (5 vencidas; 8 de hoy y próximas): lo vencido no tapa lo de hoy. «Casos» y
-  «Listas» ceden filas cuando lo de arriba ocupa más.
+- Sin desplazamiento ni clics: el texto largo se parte en líneas. Qué se muestra: FASE_9.
+- La vista diaria ocupa 0,7 del ancho del monitor, en tres columnas, y la tarjeta «Ahora» la mitad. Solo se ve en el
+  primer espacio de trabajo (`WORKSPACE_INDEX` en `extension.js`).
+## Tarjeta «Ahora» (2026-12-07)
+
+Segunda tarjeta, abajo a la derecha: un tambor de horas y, al lado, qué toca ahora con su comando. Solo lectura, sin
+clics, cambia sola. Plan y decisiones: `~/bin/docs/backlog/FASE_8_AVISOS_EN_UN_JSON_Y_LA_RUEDA.md`.
+
+- Lee `avisosArchivo` (horarios) y `modoArchivo` de `vista.json`. Sin `avisosArchivo` no hay tarjeta. Relee como mucho
+  cada minuto.
+- La vista diaria cede alto: en 1920x1200 con barra, 870 px con un bloque simple (rueda de 146) y 778 con uno de tres
+  entradas (rueda de 238). Lo que no quepa arriba se recorta.
+- Visto en Shell anidado (2026-12-07): bloque simple, bloque de tres entradas con marca, archivo roto, apagar y
+  encender. No visto en la sesión real.
+
 ## Cómo se opera (sin IA)
 
 - **Encendido:** lo deja hecho `tool/install_gnome_widget.sh`; arranca solo en cada inicio de sesión. Comprobar: `gnome-extensions info vista-diaria@widget-android-tasks` debe decir `State: ACTIVE`. Apagar: `gnome-extensions disable vista-diaria@widget-android-tasks`.
-- **Qué lee:** carpeta de casos, archivo «presente» y listas ocultas, en `~/.config/widget-android-tasks/vista.json` (fuera del repo). Si se mueve una carpeta, se cambia ahí.
+- **Qué lee:** carpeta de casos, archivo «presente», qué hacer con cada lista, avisos y modo, en `~/.config/widget-android-tasks/vista.json` (fuera del repo). Si se mueve una carpeta, se cambia ahí.
 - **Qué muestra y cómo:** las reglas viven en `lib/` (Dart), compartidas con la app de ventana. El dibujo vive en `gnome-extension/`.
 - **Desplegar un cambio:** correr `tool/install_gnome_widget.sh` (único camino; no hay CI para esto). Un cambio en Dart debería verse en el siguiente refresco (≤5 min), porque la extensión vuelve a ejecutar `vista-json`; un cambio en `gnome-extension/*.js` pide cerrar sesión. Ninguno de los dos está probado en la sesión real.
-- **Qué versión corre:** comparar `git log -1` del repo con la fecha de `~/.local/share/gnome-shell/extensions/vista-diaria@widget-android-tasks/vista-json`; si el repo es más nuevo, falta correr el instalador. La app de ventana se compila aparte: `flutter build linux --release`.
+- **Qué versión corre:** comparar `git log -1` del repo con la fecha de `~/.local/share/gnome-shell/extensions/vista-diaria@widget-android-tasks/vista-json` (y `ahora-json`); si el repo es más nuevo, falta correr el instalador. La app de ventana se compila aparte: `flutter build linux --release`.
 
 ## Tareas
 
@@ -57,6 +68,6 @@ Las reglas quedan en Dart: las comparten la app y el widget (`daily_view_present
 - Peor caso falso (13 vencidas, 9 de hoy y próximas, 7 casos, 12 listas): 1022 px sin avisos y 1037 con
   dos, de 1096 disponibles.
 - No visto: la sesión real, cambio de monitores, bloqueo de pantalla, vuelta de suspensión.
-- Los topes se calcularon para 1920x1200: en una pantalla más baja, o con textos muy largos en «Presente»,
-  el final puede recortarse.
+- Sin topes: en una pantalla más baja, o con muchísimas filas, el final se recorta (el widget no se desplaza).
+- Columnas y ocultar por espacio de trabajo (2026-12-03): sin ver en pantalla.
 - Iconos de escritorio puestos bajo la tarjeta quedarían encima de ella.

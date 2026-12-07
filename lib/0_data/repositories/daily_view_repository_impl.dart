@@ -52,7 +52,7 @@ class DailyViewRepositoryImpl implements DailyViewRepository {
       tasks: tasks.data,
       cases: caseList.data,
       presente: lines.data,
-      hiddenLists: config.data?.hiddenLists ?? const {},
+      rules: _rules(config.data),
       alerts: [
         if (config.alert != null) config.alert!,
         if (tasks.alert != null) tasks.alert!,
@@ -62,6 +62,16 @@ class DailyViewRepositoryImpl implements DailyViewRepository {
       ],
     );
   }
+
+  /// Sin configuración no se excluye nada.
+  ListRules _rules(ViewConfig? config) => config == null
+      ? const ListRules()
+      : ListRules(
+          hidden: config.hiddenLists,
+          full: config.fullLists,
+          summarized: config.summarizedLists,
+          undecided: config.undecidedLists,
+        );
 
   Future<_Result<ViewConfig>> _readConfig() async {
     try {

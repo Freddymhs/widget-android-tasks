@@ -46,11 +46,12 @@ Future<_FakeRepository> _pump(
 const _empty = DailySnapshot(tasks: [], cases: [], presente: []);
 
 void main() {
-  testWidgets('las cuatro partes, en orden, con listas plegadas', (t) async {
+  testWidgets('las mismas partes que el widget, en orden', (t) async {
     await _pump(
       t,
       DailySnapshot(
         presente: const ['linea presente'],
+        rules: const ListRules(full: ['Completa']),
         tasks: [
           TaskEntity(
             id: '1',
@@ -63,10 +64,10 @@ void main() {
           ),
           const TaskEntity(
             id: '2',
-            title: 'tarea plegada',
+            title: 'titulo de lista',
             source: 'todoist',
             priority: 'none',
-            list: 'Proyecto A',
+            list: 'Completa',
             completed: false,
           ),
         ],
@@ -74,18 +75,15 @@ void main() {
       ),
     );
 
-    final tops = ['Presente', 'Con fecha', 'Casos', 'Listas']
+    final tops = ['Presente', 'Con fecha', 'Foco', 'Casos', 'Completa']
         .map((title) => t.getTopLeft(find.text(title)).dy)
         .toList();
     expect(tops, [...tops]..sort());
     expect(find.text('linea presente'), findsOneWidget);
-    expect(find.text('tarea con fecha'), findsOneWidget);
-    expect(find.text('sin próximo paso'), findsOneWidget);
-    expect(find.text('tarea plegada'), findsNothing);
-
-    await t.tap(find.text('Todoist · Proyecto A (2)'));
-    await t.pumpAndSettle();
-    expect(find.text('tarea plegada'), findsOneWidget);
+    expect(find.text('en 1 día · 11/01'), findsOneWidget);
+    expect(find.text('1 sin próximo paso'), findsOneWidget);
+    expect(find.text('titulo de lista'), findsOneWidget);
+    expect(find.text('Listas'), findsNothing);
   });
 
   testWidgets('todo responde y no hay nada: lo dice sin avisos', (t) async {
@@ -94,7 +92,7 @@ void main() {
     expect(find.text('Nada marcado #presente'), findsOneWidget);
     expect(find.text('Nada vencido ni en los próximos 7 días'), findsOneWidget);
     expect(find.text('Sin casos'), findsOneWidget);
-    expect(find.text('Sin tareas en listas'), findsOneWidget);
+    expect(find.text('Nada de prioridad alta sin fecha'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber), findsNothing);
   });
 
@@ -118,7 +116,7 @@ void main() {
     expect(find.text('Incompleto: falta una fuente'), findsOneWidget);
     expect(find.text('Nada marcado #presente'), findsNothing);
     expect(find.text('Sin casos'), findsNothing);
-    expect(find.text('Sin tareas en listas'), findsNothing);
+    expect(find.text('Nada de prioridad alta sin fecha'), findsNothing);
     expect(find.textContaining('Nada vencido'), findsNothing);
   });
 
@@ -153,7 +151,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Nada vencido'), findsNothing);
-    expect(find.text('Sin tareas en listas'), findsNothing);
+    expect(find.text('Nada de prioridad alta sin fecha'), findsNothing);
     expect(find.text('Nada marcado #presente'), findsNothing);
   });
 
@@ -171,7 +169,7 @@ void main() {
             completed: false,
           ),
         ],
-        hiddenLists: {'Proyecto A'},
+        rules: ListRules(hidden: {'Proyecto A'}),
       ),
     );
 

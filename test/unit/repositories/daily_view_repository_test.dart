@@ -79,6 +79,9 @@ void main() {
             casesPrefix: 'caso-',
             presenteFile: '${root.path}/presente.md',
             hiddenLists: const {'Oculta'},
+            fullLists: const ['Completa'],
+            summarizedLists: const ['Contada'],
+            undecidedLists: const {'Triage'},
           );
         },
       );
@@ -93,7 +96,15 @@ void main() {
     expect(snapshot.tasks, hasLength(2));
     expect(snapshot.cases!.single.name, 'a');
     expect(snapshot.presente, ['linea']);
-    expect(snapshot.hiddenLists, {'Oculta'});
+    expect(
+      snapshot.rules,
+      const ListRules(
+        hidden: {'Oculta'},
+        full: ['Completa'],
+        summarized: ['Contada'],
+        undecided: {'Triage'},
+      ),
+    );
   });
 
   test('si no puede guardar la copia, igual muestra lo leído', () async {

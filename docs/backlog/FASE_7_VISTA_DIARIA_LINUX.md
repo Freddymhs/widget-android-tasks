@@ -38,7 +38,8 @@ La misma app, compilada para Linux, con la pantalla definida en `task-hub/docs/C
 ## Configuración
 
 `~/.config/widget-android-tasks/vista.json` (o la ruta de `VISTA_CONFIG`), con la forma de `vista.example.json`.
-Se relee en cada actualización. Toda lista aparece plegada; las de `listasOcultas` no aparecen, tampoco en «Con fecha».
+Se relee en cada actualización. Las listas de `listasOcultas` no aparecen en ninguna parte. El bloque de listas plegadas
+se reemplazó en [FASE_9](FASE_9_VISTA_DE_LO_VALIOSO.md).
 Ocultar un proyecto oculta sus secciones.
 
 ## Límite conocido

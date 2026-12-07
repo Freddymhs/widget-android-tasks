@@ -1,7 +1,10 @@
 // gjs -m gnome-extension/test/model_test.js
 import System from 'system';
 
-import {failedDocument, parseDocument} from '../vista-diaria@widget-android-tasks/model.js';
+import {
+    failedDocument, failedWheelDocument, parseDocument, parseWheelDocument,
+    splitColumns,
+} from '../vista-diaria@widget-android-tasks/model.js';
 
 const sample = {
     schema: 1,
@@ -11,14 +14,23 @@ const sample = {
     blocks: [{kind: 'row', text: 'algo'}],
 };
 
+const wheelSample = {
+    schema: 1,
+    refreshSeconds: 60,
+    title: 'Ahora',
+    wheel: [{offset: 0, time: '09:00'}],
+    current: {time: '09:00', entries: [{action: 'algo'}]},
+    marks: [],
+};
+
 const check = (condition, message) => {
     if (!condition)
         throw new Error(message);
 };
 
-const rejects = text => {
+const rejects = (text, parse = parseDocument) => {
     try {
-        parseDocument(text);
+        parse(text);
     } catch {
         // El rechazo es lo que se está probando.
         return true;
@@ -53,6 +65,52 @@ const cases = {
         const result = failedDocument(null, 'sin programa');
         check(result.blocks.length === 1, 'inventó datos');
         check(result.blocks[0].text.includes('Sin dato anterior'), 'no lo dice');
+    },
+    'reparte: avisos arriba y una columna nueva donde se pide': () => {
+        const heading = (text, extra) => ({kind: 'heading', text, ...extra});
+        const {preamble, columns} = splitColumns([
+            {kind: 'alert', text: 'a'},
+            heading('uno'),
+            {kind: 'row', text: 'r'},
+            heading('dos'),
+            heading('tres', {newColumn: true}),
+            {kind: 'note', text: 'n'},
+        ]);
+        check(preamble.map(b => b.text).join() === 'a', 'preámbulo');
+        check(columns.map(c => c.map(b => b.text).join()).join('|') === 'uno,r,dos|tres,n', 'columnas');
+    },
+    'reparte sin columnas cuando solo hay avisos': () => {
+        const {columns} = splitColumns([{kind: 'alert', text: 'a'}]);
+        check(columns.length === 0, 'inventó una columna');
+    },
+    'la rueda acepta un documento válido': () => {
+        check(parseWheelDocument(JSON.stringify(wheelSample)).wheel.length === 1, 'sin filas');
+    },
+    'la rueda acepta estar oculta o solo con aviso': () => {
+        const bare = {schema: 1, refreshSeconds: 60};
+        check(!rejects(JSON.stringify({...bare, hidden: true}), parseWheelDocument), 'oculta');
+        check(!rejects(JSON.stringify({...bare, alert: 'roto'}), parseWheelDocument), 'aviso');
+    },
+    'la rueda rechaza otro formato y un documento a medias': () => {
+        const bad = [
+            {...wheelSample, schema: 2},
+            {...wheelSample, wheel: undefined},
+            {...wheelSample, marks: undefined},
+            {...wheelSample, current: {time: '09:00'}},
+            {...wheelSample, refreshSeconds: 0},
+        ];
+        check(bad.every(one => rejects(JSON.stringify(one), parseWheelDocument)), 'aceptó uno malo');
+    },
+    'la rueda al fallar conserva lo último y avisa': () => {
+        const result = failedWheelDocument(wheelSample, 'sin programa');
+        check(result.current.time === '09:00', 'perdió el dato');
+        check(result.alert.includes('sin programa'), 'sin motivo');
+        check(!('alert' in wheelSample), 'mutó el original');
+    },
+    'la rueda al fallar sin dato anterior se puede pintar': () => {
+        const result = failedWheelDocument(null, 'sin programa');
+        check(!result.hidden && !result.wheel, 'inventó datos');
+        check(result.alert.includes('Sin dato anterior'), 'no lo dice');
     },
 };
 

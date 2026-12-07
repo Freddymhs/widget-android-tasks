@@ -83,7 +83,7 @@ El bridge Flutter ↔ widget usa `home_widget`. Refresco periódico: `workmanage
 
 ## Vista diaria (escritorio Linux)
 
-`main.dart` arranca `DesktopApp` en Linux, sin plugins de Android ni HydratedStorage. Pantalla de solo lectura (`daily_view*`): API de task-hub y archivos locales. Rutas y listas ocultas en `~/.config/widget-android-tasks/vista.json` (ver `vista.example.json`); el repo es público, ninguna ruta ni dato personal en el código o las pruebas. Flujo y reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`. Sus fallas son parciales: `DailyViewRepository` no retorna `Either`, entrega avisos por fuente, y `buildDailyView` es una función pura. Sus dependencias van en `setupDesktopServiceLocator()`.
+`main.dart` arranca `DesktopApp` en Linux, sin plugins de Android ni HydratedStorage. Pantalla de solo lectura (`daily_view*`): API de task-hub y archivos locales. Rutas y qué hacer con cada lista (ocultas, completas, solo conteo, de a una) en `~/.config/widget-android-tasks/vista.json` (ver `vista.example.json`); el repo es público, ninguna ruta ni dato personal en el código o las pruebas. Flujo y reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`. Sus fallas son parciales: `DailyViewRepository` no retorna `Either`, entrega avisos por fuente, y `buildDailyView` es una función pura. Sus dependencias van en `setupDesktopServiceLocator()`.
 
 Nada de `home_widget` ni `workmanager` corre en Linux: `main.dart` sale antes de registrarlos, y las publicaciones al widget pasan por `android_home_widget.dart`, que no hace nada fuera de Android.
 
@@ -93,7 +93,7 @@ flutter build linux --release   # build/linux/x64/release/bundle/
 
 ### Widget de GNOME
 
-`gnome-extension/` solo pinta el JSON de `bin/vista_json.dart`; las reglas viven en Dart (`2_application/presenters/`). Ese ejecutable se compila sin Flutter: nada que alcance `desktop_widget.dart` puede importar Flutter ni sus plugins. El widget no se desplaza: al tocar un tope, probar con datos que lo desborden qué queda fuera, no solo que quepa. Detalle en `docs/backlog/FASE_8_WIDGET_GNOME.md`.
+`gnome-extension/` solo pinta el JSON de dos ejecutables: `bin/vista_json.dart` (la vista diaria) y `bin/ahora_json.dart` (la tarjeta «Ahora», debajo). Las reglas viven en Dart (`1_domain/usecases/`, `2_application/presenters/`). Ambos se compilan sin Flutter: nada que alcance `desktop_widget.dart` o `routine_widget.dart` puede importar Flutter ni sus plugins. La rueda no usa `rotation_angle_x`: rompe el texto de las filas sobre el centro. El widget no se desplaza: al tocar un tope, probar con datos que lo desborden qué queda fuera, no solo que quepa. Detalle en `docs/backlog/FASE_8_WIDGET_GNOME.md`.
 
 ```bash
 tool/install_gnome_widget.sh                  # compila e instala para el usuario

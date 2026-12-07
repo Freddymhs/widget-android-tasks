@@ -5,6 +5,19 @@
     color: #f2f2f4;
     font-size: 13px;
 }
+.vista-diaria-stack { spacing: 12px; }
+.vista-diaria-wheel { min-width: 84px; padding-right: 16px; }
+.vista-diaria-wheel-time { font-size: 15px; padding: 1px 0; }
+.vista-diaria-wheel-now {
+    font-size: 24px;
+    font-weight: bold;
+    color: #9ec1ff;
+    padding: 2px 0;
+}
+.vista-diaria-action { font-size: 18px; font-weight: bold; }
+.vista-diaria-rare { font-size: 18px; font-weight: bold; color: #ffd166; }
+.vista-diaria-command { font-family: monospace; color: #9ee6a8; }
+.vista-diaria-mark { padding-top: 3px; color: #7fd4ff; }
 .vista-diaria-title { font-size: 15px; font-weight: bold; }
 .vista-diaria-heading {
     margin-top: 10px;
@@ -13,8 +26,10 @@
     color: #9ec1ff;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
+.vista-diaria-columns { spacing: 24px; }
 .vista-diaria-row { padding-top: 3px; }
 .vista-diaria-text { padding-right: 8px; }
+.vista-diaria-clamp { padding-right: 8px; max-height: 2.6em; }
 .vista-diaria-detail { font-size: 11px; color: #a9a9b3; }
 .vista-diaria-side { color: #a9a9b3; }
 .vista-diaria-overdue { color: #ff8a80; font-weight: bold; }

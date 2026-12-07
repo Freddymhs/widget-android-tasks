@@ -28,23 +28,49 @@ class SourceAlert extends Equatable {
   List<Object?> get props => [source, problem, lastDataAt];
 }
 
+/// Qué hacer con cada lista. Cada nombre es una lista o `lista / sección`;
+/// lo que no figura aquí se muestra igual.
+class ListRules extends Equatable {
+  /// No se muestran.
+  final Set<String> hidden;
+
+  /// Todos sus títulos, en este orden.
+  final List<String> full;
+
+  /// Solo el conteo.
+  final List<String> summarized;
+
+  /// Se ven de a una, aparte de lo demás.
+  final Set<String> undecided;
+
+  const ListRules({
+    this.hidden = const {},
+    this.full = const [],
+    this.summarized = const [],
+    this.undecided = const {},
+  });
+
+  @override
+  List<Object?> get props => [hidden, full, summarized, undecided];
+}
+
 /// Lo que entregaron las fuentes. `null` significa "nunca hubo dato",
 /// distinto de una lista vacía.
 class DailySnapshot extends Equatable {
   final List<TaskEntity>? tasks;
   final List<CaseEntity>? cases;
   final List<String>? presente;
-  final Set<String> hiddenLists;
+  final ListRules rules;
   final List<SourceAlert> alerts;
 
   const DailySnapshot({
     this.tasks,
     this.cases,
     this.presente,
-    this.hiddenLists = const {},
+    this.rules = const ListRules(),
     this.alerts = const [],
   });
 
   @override
-  List<Object?> get props => [tasks, cases, presente, hiddenLists, alerts];
+  List<Object?> get props => [tasks, cases, presente, rules, alerts];
 }

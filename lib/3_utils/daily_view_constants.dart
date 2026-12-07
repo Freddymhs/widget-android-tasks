@@ -4,6 +4,7 @@ class DailyViewConstants {
 
   static const int horizonDays = 7;
   static const int presenteLimit = 5;
+  static const int focusLimit = 5;
   static const Duration refreshInterval = Duration(minutes: 5);
   static const Duration localReadTimeout = Duration(seconds: 8);
 
@@ -16,6 +17,11 @@ class DailyViewConstants {
   static const String keyCasesPrefix = 'casosPrefijo';
   static const String keyPresenteFile = 'presenteArchivo';
   static const String keyHiddenLists = 'listasOcultas';
+  static const String keyFullLists = 'listasCompletas';
+  static const String keySummarizedLists = 'listasResumidas';
+  static const String keyUndecidedLists = 'listasPorDecidir';
+  static const String keyRoutineFile = 'avisosArchivo';
+  static const String keyModeFile = 'modoArchivo';
 
   // ============== FUENTES ==============
   static const String caseFileName = 'LEEME.md';
@@ -31,7 +37,13 @@ class DailyViewStrings {
   static const String presente = 'Presente';
   static const String dated = 'Con fecha';
   static const String cases = 'Casos';
-  static const String lists = 'Listas';
+  static const String focus = 'Foco';
+  static const String undecided = 'Por decidir';
+  static const String someday = 'Para algún día';
+
+  static String daysLeft(int days) => days == 1 ? 'en 1 día' : 'en $days días';
+  static String rotationTitle(String title, int position, int total) =>
+      '$title $position de $total';
 
   static const String noData = 'Sin datos: la fuente no respondió';
   static const String incomplete = 'Incompleto: falta una fuente';
@@ -39,7 +51,7 @@ class DailyViewStrings {
   static const String noDated = 'Nada vencido ni en los próximos '
       '${DailyViewConstants.horizonDays} días';
   static const String noCases = 'Sin casos';
-  static const String noLists = 'Sin tareas en listas';
+  static const String noFocus = 'Nada de prioridad alta sin fecha';
   static const String noNextStep = 'sin próximo paso';
   static const String noList = 'Sin lista';
   static const String hiddenLists = 'Listas ocultas por configuración';
@@ -51,9 +63,6 @@ class DailyViewStrings {
   static const String neverData = 'Sin dato anterior';
   static const String refresh = 'Actualizar';
   static const String buildFailed = 'No se pudo armar la vista';
-  static const String more = 'más';
-  static const String oneMoreOverdue = 'vencida más';
-  static const String moreOverdue = 'vencidas más';
 
   static const String noResponse = 'no responde';
   static const String originEmpty =

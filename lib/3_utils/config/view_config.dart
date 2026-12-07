@@ -3,19 +3,31 @@ import 'dart:io';
 
 import '../daily_view_constants.dart';
 
-/// Rutas locales y listas ocultas. Viven en un archivo fuera del repositorio
-/// (ver `vista.example.json`).
+/// Rutas locales y qué hacer con cada lista. Viven en un archivo fuera del
+/// repositorio (ver `vista.example.json`).
 class ViewConfig {
   final String casesDir;
   final String casesPrefix;
   final String presenteFile;
   final Set<String> hiddenLists;
+  final List<String> fullLists;
+  final List<String> summarizedLists;
+  final Set<String> undecidedLists;
+
+  /// Opcionales: sin [routineFile] no hay tarjeta «Ahora».
+  final String? routineFile;
+  final String? modeFile;
 
   const ViewConfig({
     required this.casesDir,
     required this.casesPrefix,
     required this.presenteFile,
     this.hiddenLists = const {},
+    this.fullLists = const [],
+    this.summarizedLists = const [],
+    this.undecidedLists = const {},
+    this.routineFile,
+    this.modeFile,
   });
 
   /// Lanza [FormatException] si el contenido no cumple el formato.
@@ -25,17 +37,35 @@ class ViewConfig {
       throw const FormatException('Se esperaba un objeto JSON');
     }
     final prefix = json[DailyViewConstants.keyCasesPrefix] ?? '';
-    final hidden = json[DailyViewConstants.keyHiddenLists] ?? <dynamic>[];
-    if (prefix is! String || hidden is! List) {
+    if (prefix is! String) {
       throw const FormatException('Tipo inesperado en la configuración');
     }
     return ViewConfig(
       casesDir: _path(json, DailyViewConstants.keyCasesDir, home),
       casesPrefix: prefix,
       presenteFile: _path(json, DailyViewConstants.keyPresenteFile, home),
-      hiddenLists: hidden.map((e) => '$e').toSet(),
+      hiddenLists: _names(json, DailyViewConstants.keyHiddenLists).toSet(),
+      fullLists: _names(json, DailyViewConstants.keyFullLists),
+      summarizedLists: _names(json, DailyViewConstants.keySummarizedLists),
+      undecidedLists:
+          _names(json, DailyViewConstants.keyUndecidedLists).toSet(),
+      routineFile: _optionalPath(json, DailyViewConstants.keyRoutineFile, home),
+      modeFile: _optionalPath(json, DailyViewConstants.keyModeFile, home),
     );
   }
+
+  static List<String> _names(Map<String, dynamic> json, String key) {
+    final value = json[key] ?? <dynamic>[];
+    if (value is! List) throw FormatException('"$key" debe ser una lista');
+    return [for (final name in value) '$name'];
+  }
+
+  static String? _optionalPath(
+    Map<String, dynamic> json,
+    String key,
+    String home,
+  ) =>
+      json[key] == null || json[key] == '' ? null : _path(json, key, home);
 
   static String _path(Map<String, dynamic> json, String key, String home) {
     final value = json[key];
