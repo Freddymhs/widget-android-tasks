@@ -66,22 +66,26 @@ const cases = {
         check(result.blocks.length === 1, 'inventó datos');
         check(result.blocks[0].text.includes('Sin dato anterior'), 'no lo dice');
     },
-    'reparte: avisos arriba y una columna nueva donde se pide': () => {
+    'reparte: lo ancho arriba, columnas donde se pide y el pie': () => {
         const heading = (text, extra) => ({kind: 'heading', text, ...extra});
-        const {preamble, columns} = splitColumns([
+        const {preamble, columns, footer} = splitColumns([
             {kind: 'alert', text: 'a'},
-            heading('uno'),
+            heading('hoy'),
             {kind: 'row', text: 'r'},
+            heading('uno', {newColumn: true}),
             heading('dos'),
             heading('tres', {newColumn: true}),
-            {kind: 'note', text: 'n'},
+            {kind: 'note', text: 'pie', startsFooter: true},
+            {kind: 'note', text: 'fin'},
         ]);
-        check(preamble.map(b => b.text).join() === 'a', 'preámbulo');
-        check(columns.map(c => c.map(b => b.text).join()).join('|') === 'uno,r,dos|tres,n', 'columnas');
+        const texts = blocks => blocks.map(b => b.text).join();
+        check(texts(preamble) === 'a,hoy,r', 'lo ancho');
+        check(columns.map(texts).join('|') === 'uno,dos|tres', 'columnas');
+        check(texts(footer) === 'pie,fin', 'pie');
     },
-    'reparte sin columnas cuando solo hay avisos': () => {
-        const {columns} = splitColumns([{kind: 'alert', text: 'a'}]);
-        check(columns.length === 0, 'inventó una columna');
+    'reparte sin columnas ni pie cuando solo hay avisos': () => {
+        const {columns, footer} = splitColumns([{kind: 'alert', text: 'a'}]);
+        check(columns.length === 0 && footer.length === 0, 'inventó algo');
     },
     'la rueda acepta un documento válido': () => {
         check(parseWheelDocument(JSON.stringify(wheelSample)).wheel.length === 1, 'sin filas');

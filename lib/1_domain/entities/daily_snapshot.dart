@@ -28,30 +28,35 @@ class SourceAlert extends Equatable {
   List<Object?> get props => [source, problem, lastDataAt];
 }
 
-/// Qué hacer con cada lista. Cada nombre es una lista o `lista / sección`;
-/// lo que no figura aquí se muestra igual.
+/// A qué grupo va cada lista. Cada nombre es una lista o `lista / sección`;
+/// lo que no figura aquí se guarda y se cuenta.
 class ListRules extends Equatable {
   /// No se muestran.
   final Set<String> hidden;
 
-  /// Todos sus títulos, en este orden.
-  final List<String> full;
-
-  /// Solo el conteo.
+  /// Solo el conteo, aparte.
   final List<String> summarized;
 
-  /// Se ven de a una, aparte de lo demás.
+  /// Su prioridad alta sin fecha va aparte de la de hoy.
+  final Set<String> employment;
+
+  /// Todos sus títulos, en este orden.
+  final List<String> home;
   final Set<String> undecided;
+  final List<String> ideas;
 
   const ListRules({
     this.hidden = const {},
-    this.full = const [],
     this.summarized = const [],
+    this.employment = const {},
+    this.home = const [],
     this.undecided = const {},
+    this.ideas = const [],
   });
 
   @override
-  List<Object?> get props => [hidden, full, summarized, undecided];
+  List<Object?> get props =>
+      [hidden, summarized, employment, home, undecided, ideas];
 }
 
 /// Lo que entregaron las fuentes. `null` significa "nunca hubo dato",

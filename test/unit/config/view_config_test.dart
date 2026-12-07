@@ -18,17 +18,19 @@ void main() {
     expect(config.hiddenLists, {'Lista A'});
   });
 
-  test('lee las listas completas en orden, resumidas y por decidir', () {
+  test('lee a qué grupo va cada lista, en orden', () {
     final config = ViewConfig.parse(
       '{"casosDir":"/c","presenteArchivo":"/p",'
-      '"listasCompletas":["B","A"],"listasResumidas":["C / D"],'
-      '"listasPorDecidir":["E"]}',
+      '"listasEmpleo":["A"],"listasCasa":["B"],"listasIdeas":["D","C"],'
+      '"listasResumidas":["E / F"],"listasPorDecidir":["G"]}',
       home: _home,
     );
 
-    expect(config.fullLists, ['B', 'A']);
-    expect(config.summarizedLists, ['C / D']);
-    expect(config.undecidedLists, {'E'});
+    expect(config.employmentLists, {'A'});
+    expect(config.homeLists, ['B']);
+    expect(config.ideaLists, ['D', 'C']);
+    expect(config.summarizedLists, ['E / F']);
+    expect(config.undecidedLists, {'G'});
   });
 
   test('prefijo y listas ocultas son opcionales', () {

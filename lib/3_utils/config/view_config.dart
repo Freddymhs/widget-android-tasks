@@ -10,9 +10,11 @@ class ViewConfig {
   final String casesPrefix;
   final String presenteFile;
   final Set<String> hiddenLists;
-  final List<String> fullLists;
   final List<String> summarizedLists;
+  final Set<String> employmentLists;
+  final List<String> homeLists;
   final Set<String> undecidedLists;
+  final List<String> ideaLists;
 
   /// Opcionales: sin [routineFile] no hay tarjeta «Ahora».
   final String? routineFile;
@@ -23,9 +25,11 @@ class ViewConfig {
     required this.casesPrefix,
     required this.presenteFile,
     this.hiddenLists = const {},
-    this.fullLists = const [],
     this.summarizedLists = const [],
+    this.employmentLists = const {},
+    this.homeLists = const [],
     this.undecidedLists = const {},
+    this.ideaLists = const [],
     this.routineFile,
     this.modeFile,
   });
@@ -45,8 +49,11 @@ class ViewConfig {
       casesPrefix: prefix,
       presenteFile: _path(json, DailyViewConstants.keyPresenteFile, home),
       hiddenLists: _names(json, DailyViewConstants.keyHiddenLists).toSet(),
-      fullLists: _names(json, DailyViewConstants.keyFullLists),
       summarizedLists: _names(json, DailyViewConstants.keySummarizedLists),
+      employmentLists:
+          _names(json, DailyViewConstants.keyEmploymentLists).toSet(),
+      homeLists: _names(json, DailyViewConstants.keyHomeLists),
+      ideaLists: _names(json, DailyViewConstants.keyIdeaLists),
       undecidedLists:
           _names(json, DailyViewConstants.keyUndecidedLists).toSet(),
       routineFile: _optionalPath(json, DailyViewConstants.keyRoutineFile, home),

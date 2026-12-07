@@ -30,22 +30,24 @@ const failure = (last, reason) =>
 export const parseDocument = text =>
     parse(text, SCHEMA, document => Array.isArray(document.blocks));
 
-// Sin archivo de avisos (`hidden`) o con él ilegible (`alert`) no hay rueda.
-// Lo anterior al primer encabezado (avisos) va a lo ancho; el resto, en
-// columnas: empieza otra donde un encabezado lo pide.
+// Todo va a lo ancho hasta el primer bloque que pide columna; el pie, desde
+// el que lo marca, vuelve a ir a lo ancho.
 export const splitColumns = blocks => {
     const preamble = [];
     const columns = [];
+    const footer = [];
     blocks.forEach(item => {
-        const heading = item.kind === 'heading';
-        if (heading && (item.newColumn || columns.length === 0))
+        if (item.startsFooter || footer.length > 0)
+            footer.push(item);
+        else if (item.newColumn)
             columns.push([item]);
         else
             (columns.at(-1) ?? preamble).push(item);
     });
-    return {preamble, columns};
+    return {preamble, columns, footer};
 };
 
+// Sin archivo de avisos (`hidden`) o con él ilegible (`alert`) no hay rueda.
 export const parseWheelDocument = text =>
     parse(text, WHEEL_SCHEMA, ({hidden, alert, wheel, marks, current}) => {
         if (hidden === true || typeof alert === 'string')

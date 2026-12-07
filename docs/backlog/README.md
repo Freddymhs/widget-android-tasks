@@ -26,7 +26,7 @@ FASE_0–5 completas: APK instalado y funcionando en Redmi Note 11S 5G (Android 
 FASE_6 abierta: task-hub pasa a exigir `x-api-key` y el APK actual no la manda.
 FASE_7 abierta: falta instalar la vista diaria en el escritorio.
 FASE_8 abierta: widget instalado; la tarjeta «Ahora» está hecha y falta instalarla y verla tras volver a iniciar sesión.
-FASE_9 abierta: reglas y pruebas hechas; falta instalar.
+FASE_9 abierta: grupos nuevos y pruebas hechas; falta instalarlos.
 
 ## Diagramas de Referencia
 

@@ -46,12 +46,12 @@ Future<_FakeRepository> _pump(
 const _empty = DailySnapshot(tasks: [], cases: [], presente: []);
 
 void main() {
-  testWidgets('las mismas partes que el widget, en orden', (t) async {
+  testWidgets('los mismos grupos que el widget, en orden', (t) async {
     await _pump(
       t,
       DailySnapshot(
         presente: const ['linea presente'],
-        rules: const ListRules(full: ['Completa']),
+        rules: const ListRules(home: ['Casa']),
         tasks: [
           TaskEntity(
             id: '1',
@@ -64,10 +64,10 @@ void main() {
           ),
           const TaskEntity(
             id: '2',
-            title: 'titulo de lista',
+            title: 'algo de casa',
             source: 'todoist',
             priority: 'none',
-            list: 'Completa',
+            list: 'Casa',
             completed: false,
           ),
         ],
@@ -75,24 +75,20 @@ void main() {
       ),
     );
 
-    final tops = ['Presente', 'Con fecha', 'Foco', 'Casos', 'Completa']
+    final tops = ['HOY', 'CASA Y COMPRAS', 'Presente: linea presente']
         .map((title) => t.getTopLeft(find.text(title)).dy)
         .toList();
     expect(tops, [...tops]..sort());
-    expect(find.text('linea presente'), findsOneWidget);
     expect(find.text('en 1 día · 11/01'), findsOneWidget);
     expect(find.text('1 sin próximo paso'), findsOneWidget);
-    expect(find.text('titulo de lista'), findsOneWidget);
-    expect(find.text('Listas'), findsNothing);
+    expect(find.text('algo de casa'), findsOneWidget);
   });
 
   testWidgets('todo responde y no hay nada: lo dice sin avisos', (t) async {
     await _pump(t, _empty);
 
     expect(find.text('Nada marcado #presente'), findsOneWidget);
-    expect(find.text('Nada vencido ni en los próximos 7 días'), findsOneWidget);
-    expect(find.text('Sin casos'), findsOneWidget);
-    expect(find.text('Nada de prioridad alta sin fecha'), findsOneWidget);
+    expect(find.text('Nada con fecha ni urgente'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber), findsNothing);
   });
 
@@ -113,11 +109,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Sin datos: la fuente no respondió'), findsNWidgets(3));
-    expect(find.text('Incompleto: falta una fuente'), findsOneWidget);
     expect(find.text('Nada marcado #presente'), findsNothing);
     expect(find.text('Sin casos'), findsNothing);
-    expect(find.text('Nada de prioridad alta sin fecha'), findsNothing);
-    expect(find.textContaining('Nada vencido'), findsNothing);
+    expect(find.textContaining('Nada con fecha'), findsNothing);
   });
 
   testWidgets('dato viejo: aviso con la hora del último dato', (t) async {
@@ -150,30 +144,8 @@ void main() {
       find.text('Presente: no responde. Último dato: 08/01 22:40'),
       findsOneWidget,
     );
-    expect(find.textContaining('Nada vencido'), findsNothing);
-    expect(find.text('Nada de prioridad alta sin fecha'), findsNothing);
+    expect(find.textContaining('Nada con fecha'), findsNothing);
     expect(find.text('Nada marcado #presente'), findsNothing);
-  });
-
-  testWidgets('dice cuántas listas quedaron ocultas', (t) async {
-    await _pump(
-      t,
-      const DailySnapshot(
-        tasks: [
-          TaskEntity(
-            id: '1',
-            title: 'oculta',
-            source: 'todoist',
-            priority: 'none',
-            list: 'Proyecto A',
-            completed: false,
-          ),
-        ],
-        rules: ListRules(hidden: {'Proyecto A'}),
-      ),
-    );
-
-    expect(find.text('Listas ocultas por configuración: 1'), findsOneWidget);
   });
 
   testWidgets('se recarga solo y con el botón', (t) async {

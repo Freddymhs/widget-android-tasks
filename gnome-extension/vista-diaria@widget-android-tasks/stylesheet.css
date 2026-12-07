@@ -29,10 +29,23 @@
 .vista-diaria-columns { spacing: 24px; }
 .vista-diaria-row { padding-top: 3px; }
 .vista-diaria-text { padding-right: 8px; }
-.vista-diaria-clamp { padding-right: 8px; max-height: 2.6em; }
+.vista-diaria-big, .vista-diaria-big-two { font-size: 17px; }
+.vista-diaria-big-two, .vista-diaria-text-two { max-height: 2.6em; }
+.vista-diaria-when, .vista-diaria-when-overdue {
+    min-width: 170px;
+    padding-top: 2px;
+    font-size: 14px;
+    color: #a9a9b3;
+}
+.vista-diaria-when-overdue { color: #ff8a80; font-weight: bold; }
 .vista-diaria-detail { font-size: 11px; color: #a9a9b3; }
 .vista-diaria-side { color: #a9a9b3; }
-.vista-diaria-overdue { color: #ff8a80; font-weight: bold; }
+.vista-diaria-footer {
+    margin-top: 12px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 11px;
+}
 .vista-diaria-note, .vista-diaria-more {
     padding-top: 3px;
     color: #a9a9b3;

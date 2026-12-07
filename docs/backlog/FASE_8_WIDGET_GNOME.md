@@ -22,7 +22,7 @@ Las reglas quedan en Dart: las comparten la app y el widget (`daily_view_present
 - Último dato: `~/.cache/widget-android-tasks/`.
 - Se actualiza cada 5 minutos; con algún aviso, cada minuto.
 - Sin desplazamiento ni clics: el texto largo se parte en líneas. Qué se muestra: FASE_9.
-- La vista diaria ocupa 0,7 del ancho del monitor, en tres columnas, y la tarjeta «Ahora» la mitad. Solo se ve en el
+- La vista diaria ocupa 0,7 del ancho del monitor y la tarjeta «Ahora» la mitad. Solo se ve en el
   primer espacio de trabajo (`WORKSPACE_INDEX` en `extension.js`).
 ## Tarjeta «Ahora» (2026-12-07)
 

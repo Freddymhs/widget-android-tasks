@@ -8,27 +8,39 @@ import '../../1_domain/usecases/daily_view/build_daily_view.dart';
 import '../../3_utils/daily_view_constants.dart';
 import '../widgets/daily_view/daily_view_format.dart';
 
-const Set<SourceId> _taskSources = {
+const Set<SourceId> _todaySources = {
   SourceId.taskHub,
   SourceId.todoist,
   SourceId.reminders,
+  SourceId.cases,
 };
+
+const int _todayLines = 2;
+const int _listLines = 1;
+
+final RegExp _filler = RegExp(
+  DailyViewConstants.fillerStart,
+  caseSensitive: false,
+  unicode: true,
+);
 
 class ViewRow {
   final String text;
-  final String? detail;
   final String? side;
   final bool overdue;
 
-  /// Título de lista: si es largo se corta en dos líneas.
-  final bool clamp;
+  /// Lo que no quepa en estas líneas se corta con «…».
+  final int lines;
+
+  /// Lo de hoy: lo primero que se lee.
+  final bool large;
 
   const ViewRow(
     this.text, {
-    this.detail,
     this.side,
     this.overdue = false,
-    this.clamp = false,
+    this.lines = _listLines,
+    this.large = false,
   });
 }
 
@@ -37,32 +49,54 @@ class ViewSection {
   final String? title;
   final String? note;
   final List<ViewRow> rows;
-  final String? footer;
   final bool newColumn;
+
+  /// Desde aquí, lo chico de abajo.
+  final bool startsFooter;
 
   const ViewSection({
     this.title,
     this.note,
     this.rows = const [],
-    this.footer,
     this.newColumn = false,
+    this.startsFooter = false,
   });
 }
 
-/// De arriba abajo. Lo que cambia solo queda al final de cada columna, para
-/// que nada se mueva debajo.
-List<ViewSection> viewSections(DailyView view, DateTime now) => [
-      _presente(view),
-      _dated(view, now),
-      _focus(view),
-      ..._cases(view, now),
-      for (final item in view.summaries)
-        ViewSection(note: '${item.name}: ${item.count}'),
-      if (view.hiddenCount > 0)
-        ViewSection(note: hiddenListsText(view.hiddenCount)),
-      ..._rotation(DailyViewStrings.undecided, view.undecided),
-      ..._thirdColumn(view),
-    ];
+/// Hoy a lo ancho, tres columnas debajo y un pie.
+List<ViewSection> viewSections(DailyView view, DateTime now) {
+  final columns = [
+    [
+      ..._group(DailyViewStrings.employment, view.employment),
+      ..._group(DailyViewStrings.home, view.home),
+    ],
+    _group(
+      DailyViewStrings.undecided(view.undecided.length),
+      view.undecided.map(withoutFiller).toList(),
+    ),
+    [
+      ..._group(DailyViewStrings.ideas, view.ideas),
+      if (view.later > 0)
+        ViewSection(title: DailyViewStrings.later(view.later)),
+    ],
+  ];
+  return [
+    _today(view, now),
+    for (final column in columns) ..._startColumn(column),
+    ..._footer(view, now),
+  ];
+}
+
+/// El título sin arranques como «tengo que»; entero si no queda nada.
+String withoutFiller(String title) {
+  final rest = _stripFiller(title);
+  if (rest == title || rest.trim().isEmpty) return title;
+  return '${rest[0].toUpperCase()}${rest.substring(1)}';
+}
+
+String _stripFiller(String text) => _filler.hasMatch(text)
+    ? _stripFiller(text.replaceFirst(_filler, ''))
+    : text;
 
 /// Una parte vacía solo dice "no hay" si sus fuentes respondieron.
 /// [count] `null`: nunca hubo dato.
@@ -78,131 +112,86 @@ String? _note(
   return affected ? DailyViewStrings.incomplete : emptyText;
 }
 
-ViewSection _presente(DailyView view) => ViewSection(
-      title: DailyViewStrings.presente,
-      note: _note(
-        view,
-        {SourceId.presente},
-        view.presente?.length,
-        DailyViewStrings.noPresente,
-      ),
-      rows: [
-        for (final line in view.presente ?? const <String>[]) ViewRow(line),
-      ],
-    );
-
-ViewSection _dated(DailyView view, DateTime now) => ViewSection(
-      title: DailyViewStrings.dated,
-      note: _note(
-        view,
-        {..._taskSources, SourceId.cases},
-        view.dated.length,
-        DailyViewStrings.noDated,
-      ),
-      rows: [
-        for (final item in view.dated)
-          ViewRow(
-            item.title,
-            detail: item.origin,
-            side: datedSide(item, now),
-            overdue: item.overdue,
-          ),
-      ],
-    );
-
-ViewSection _focus(DailyView view) => ViewSection(
-      title: DailyViewStrings.focus,
-      newColumn: true,
-      note: _note(
-        view,
-        _taskSources,
-        view.focus?.length,
-        DailyViewStrings.noFocus,
-      ),
-      rows: [
-        for (final item in view.focus ?? const <ListItem>[])
-          ViewRow(item.title, detail: item.origin),
-      ],
-    );
-
-/// Si todos los casos ya salieron arriba, la parte no aparece.
-List<ViewSection> _cases(DailyView view, DateTime now) {
+ViewSection _today(DailyView view, DateTime now) {
   final rows = [
-    for (final item in view.cases ?? const <CaseEntity>[]) _case(item, now),
+    for (final item in view.dated) _datedRow(item, now),
+    for (final title in view.urgent)
+      ViewRow(title, lines: _todayLines, large: true),
   ];
-  final withoutStep = view.casesWithoutStep;
-  final note = _note(
+  final known = view.hasTasks || rows.isNotEmpty;
+  return ViewSection(
+    title: DailyViewStrings.todayGroup,
+    note: _note(
+      view,
+      _todaySources,
+      known ? rows.length : null,
+      DailyViewStrings.noToday,
+    ),
+    rows: rows,
+  );
+}
+
+ViewRow _datedRow(DatedItem item, DateTime now) {
+  final name = item.caseName;
+  return ViewRow(
+    name == null ? item.title : '$name: ${item.title}',
+    side: datedSide(item, now),
+    overdue: item.overdue,
+    lines: _todayLines,
+    large: true,
+  );
+}
+
+/// Un grupo vacío no ocupa lugar: la falta de una fuente se avisa arriba.
+List<ViewSection> _group(String title, List<String> titles) => [
+      if (titles.isNotEmpty)
+        ViewSection(
+          title: title,
+          rows: [for (final text in titles) ViewRow(text)],
+        ),
+    ];
+
+List<ViewSection> _startColumn(List<ViewSection> sections) => [
+      for (var i = 0; i < sections.length; i++)
+        ViewSection(
+          title: sections[i].title,
+          rows: sections[i].rows,
+          newColumn: i == 0,
+        ),
+    ];
+
+List<ViewSection> _footer(DailyView view, DateTime now) {
+  final presente = view.presente;
+  final presenteNote = _note(
+    view,
+    {SourceId.presente},
+    presente?.length,
+    DailyViewStrings.noPresente,
+  );
+  final casesNote = _note(
     view,
     {SourceId.cases},
     view.caseTotal,
     DailyViewStrings.noCases,
   );
-  if (note == null && rows.isEmpty && withoutStep == 0) return const [];
-  return [
-    ViewSection(
-      title: DailyViewStrings.cases,
-      note: note,
-      rows: rows,
-      footer: withoutStep == 0 ? null : casesWithoutStepText(withoutStep),
-    ),
+  final withoutStep = view.casesWithoutStep;
+  final lines = [
+    if (presenteNote != null) presenteNote,
+    for (final line in presente ?? const <String>[])
+      '${DailyViewStrings.presente}: $line',
+    // Sin ningún caso no hace falta decirlo; sin dato, sí.
+    if (casesNote != null && casesNote != DailyViewStrings.noCases) casesNote,
+    for (final item in view.cases ?? const <CaseEntity>[])
+      [
+        '${item.name}: ${item.nextStep}',
+        if (item.nextStepDate != null) formatDay(item.nextStepDate!, now),
+      ].join(DailyViewConstants.originSeparator),
+    if (withoutStep > 0) casesWithoutStepText(withoutStep),
+    for (final item in view.summaries) '${item.name}: ${item.count}',
   ];
-}
-
-ViewRow _case(CaseEntity item, DateTime now) {
-  final date = item.nextStepDate;
-  return ViewRow(
-    item.name,
-    detail: item.nextStep,
-    side: date == null ? null : formatDay(date, now),
-  );
-}
-
-List<ViewSection> _rotation(
-  String title,
-  Rotation? rotation, {
-  bool newColumn = false,
-}) =>
-    [
-      if (rotation != null)
-        ViewSection(
-          title: DailyViewStrings.rotationTitle(
-            title,
-            rotation.position,
-            rotation.total,
-          ),
-          rows: [
-            ViewRow(rotation.item.title, detail: rotation.item.origin),
-          ],
-          newColumn: newColumn,
-        ),
-    ];
-
-List<ViewSection> _thirdColumn(DailyView view) {
-  final lists = <ViewSection>[];
-  final affected = view.alerts.any((a) => _taskSources.contains(a.source));
-  for (final list in view.lists) {
-    final count = view.focus == null ? null : list.titles.length;
-    // Una lista vacía no ocupa lugar, salvo que falte una fuente.
-    if (count == 0 && !affected) continue;
-    final note = _note(view, _taskSources, count, DailyViewStrings.incomplete);
-    lists.add(
-      ViewSection(
-        title: list.name,
-        note: note,
-        rows: [
-          for (final title in list.titles) ViewRow(title, clamp: true),
-        ],
-        newColumn: lists.isEmpty,
-      ),
-    );
-  }
   return [
-    ...lists,
-    ..._rotation(
-      DailyViewStrings.someday,
-      view.someday,
-      newColumn: lists.isEmpty,
-    ),
+    for (var i = 0; i < lines.length; i++)
+      ViewSection(note: lines[i], startsFooter: i == 0),
   ];
 }
 
@@ -226,8 +215,6 @@ String datedSide(DatedItem item, DateTime now) {
 
 String casesWithoutStepText(int count) =>
     '$count ${DailyViewStrings.noNextStep}';
-
-String hiddenListsText(int count) => '${DailyViewStrings.hiddenLists}: $count';
 
 String updatedText(DateTime at) =>
     '${DailyViewStrings.updated} ${formatTime(at)}';

@@ -1,5 +1,5 @@
-// Pinta los bloques tal como llegan: el texto partido en líneas si no cabe,
-// salvo los títulos de lista, que se cortan, y repartidos en columnas.
+// Pinta los bloques tal como llegan: cada fila en las líneas que pide, y
+// repartidos en lo ancho, las columnas y el pie.
 import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
@@ -27,22 +27,24 @@ export const verticalBox = styleClass => new St.BoxLayout({
     x_expand: true,
 });
 
-// Con el alto limitado en la hoja de estilos, Pango corta con «…».
-const clamped = text => {
-    const actor = label(text, 'clamp', {expand: true});
+// En una línea Pango corta solo; en dos, con el alto limitado en la hoja de
+// estilos.
+const cut = (text, styleClass, lines) => {
+    const actor = label(text, styleClass, {wrap: lines > 1, expand: true});
     actor.clutter_text.ellipsize = Pango.EllipsizeMode.END;
     return actor;
 };
 
-const row = ({text, detail, side, overdue, clamp}) => {
-    const box = verticalBox(`${STYLE}-row`);
-    const line = new St.BoxLayout();
-    line.add_child(clamp ? clamped(text) : label(text, 'text', {expand: true}));
-    if (side)
-        line.add_child(label(side, overdue ? 'overdue' : 'side', {wrap: false}));
-    box.add_child(line);
-    if (detail)
-        box.add_child(label(detail, 'detail'));
+// En lo grande el plazo va delante, para leerlo primero.
+const row = ({text, side, overdue, large, lines}) => {
+    const box = new St.BoxLayout({style_class: `${STYLE}-row`});
+    const size = large ? 'big' : 'text';
+    const title = cut(text, lines > 1 ? `${size}-two` : size, lines);
+    if (large) {
+        const when = overdue ? 'when-overdue' : 'when';
+        box.add_child(label(side ?? '', when, {wrap: false}));
+    }
+    box.add_child(title);
     return box;
 };
 
@@ -70,8 +72,13 @@ export const render = (card, document) => {
     header.add_child(label(document.title, 'title', {expand: true}));
     header.add_child(label(document.updated, 'side', {wrap: false}));
     card.add_child(header);
-    const {preamble, columns} = splitColumns(document.blocks);
+    const {preamble, columns, footer} = splitColumns(document.blocks);
     preamble.forEach(item => card.add_child(block(item)));
     if (columns.length > 0)
         card.add_child(columnsBox(columns));
+    if (footer.length > 0) {
+        const box = verticalBox(`${STYLE}-footer`);
+        footer.forEach(item => box.add_child(block(item)));
+        card.add_child(box);
+    }
 };

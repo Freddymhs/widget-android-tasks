@@ -68,9 +68,11 @@ class DailyViewRepositoryImpl implements DailyViewRepository {
       ? const ListRules()
       : ListRules(
           hidden: config.hiddenLists,
-          full: config.fullLists,
           summarized: config.summarizedLists,
+          employment: config.employmentLists,
+          home: config.homeLists,
           undecided: config.undecidedLists,
+          ideas: config.ideaLists,
         );
 
   Future<_Result<ViewConfig>> _readConfig() async {

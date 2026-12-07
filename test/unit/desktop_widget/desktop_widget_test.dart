@@ -87,7 +87,7 @@ void main() {
 
     final output = await load(DateTime(2030, 1, 10, 11));
 
-    expect(output, contains('Todoist · Lista'));
+    expect(output, contains('DESPUÉS: 1 guardada'));
     expect(output, contains('task-hub: no responde'));
     expect(output, contains('Último dato: 09:00'));
   });

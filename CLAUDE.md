@@ -83,7 +83,7 @@ El bridge Flutter ↔ widget usa `home_widget`. Refresco periódico: `workmanage
 
 ## Vista diaria (escritorio Linux)
 
-`main.dart` arranca `DesktopApp` en Linux, sin plugins de Android ni HydratedStorage. Pantalla de solo lectura (`daily_view*`): API de task-hub y archivos locales. Rutas y qué hacer con cada lista (ocultas, completas, solo conteo, de a una) en `~/.config/widget-android-tasks/vista.json` (ver `vista.example.json`); el repo es público, ninguna ruta ni dato personal en el código o las pruebas. Flujo y reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`. Sus fallas son parciales: `DailyViewRepository` no retorna `Either`, entrega avisos por fuente, y `buildDailyView` es una función pura. Sus dependencias van en `setupDesktopServiceLocator()`.
+`main.dart` arranca `DesktopApp` en Linux, sin plugins de Android ni HydratedStorage. Pantalla de solo lectura (`daily_view*`): API de task-hub y archivos locales. Rutas y a qué grupo va cada lista (u oculta) en `~/.config/widget-android-tasks/vista.json` (ver `vista.example.json`); el repo es público, ninguna ruta ni dato personal en el código o las pruebas. Flujo y reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`. Sus fallas son parciales: `DailyViewRepository` no retorna `Either`, entrega avisos por fuente, y `buildDailyView` es una función pura. Sus dependencias van en `setupDesktopServiceLocator()`.
 
 Nada de `home_widget` ni `workmanager` corre en Linux: `main.dart` sale antes de registrarlos, y las publicaciones al widget pasan por `android_home_widget.dart`, que no hace nada fuera de Android.
 

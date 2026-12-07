@@ -6,7 +6,6 @@ import '../../../3_utils/app_constants.dart';
 import '../../presenters/daily_view_presenter.dart';
 
 const double _maxContentWidth = 900;
-const int _clampLines = 2;
 
 /// Las mismas partes que el widget, en una sola columna.
 class DailyViewBody extends StatelessWidget {
@@ -38,12 +37,10 @@ class DailyViewBody extends StatelessWidget {
   List<Widget> _section(ViewSection section) {
     final title = section.title;
     final note = section.note;
-    final footer = section.footer;
     return [
       if (title != null) _SectionTitle(title),
       if (note != null) ListTile(dense: true, title: Text(note)),
       for (final row in section.rows) _RowTile(row),
-      if (footer != null) ListTile(dense: true, title: Text(footer)),
     ];
   }
 }
@@ -92,16 +89,15 @@ class _RowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final detail = row.detail;
     final side = row.side;
     return ListTile(
       dense: true,
       title: Text(
         row.text,
-        maxLines: row.clamp ? _clampLines : null,
-        overflow: row.clamp ? TextOverflow.ellipsis : null,
+        maxLines: row.lines,
+        overflow: TextOverflow.ellipsis,
+        style: row.large ? Theme.of(context).textTheme.titleMedium : null,
       ),
-      subtitle: detail == null ? null : Text(detail),
       trailing: side == null
           ? null
           : Text(

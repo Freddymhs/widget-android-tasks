@@ -4,33 +4,34 @@
 **Prioridad**: Alta
 **Dependencias**: FASE_8
 
-Reemplaza el bloque «Listas» (solo conteos) por lo que importa. Reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`.
+Grupos que se entienden de un vistazo. Reglas: `task-hub/docs/CONCEPTO_VISTA_DIARIA.md`.
 
 ## Decisiones (2026-12-07)
 
-- **D-1** Cada tarea va a un solo lugar (`build_daily_view.dart`). Lo no configurado se muestra.
-- **D-2** El ítem de «Por decidir» y «Para algún día» sale de la hora, sin guardar estado; ordenado por id.
-- **D-3** Tres columnas y 0,7 del ancho: con dos, «Por decidir» quedaba fuera con la tarjeta «Ahora» alta. La tarjeta
-  «Ahora» conserva media pantalla.
-- **D-4** El orden de columnas lo decide Dart (`newColumn`); la extensión solo pinta.
-- **D-5** Lo que rota va al final de su columna, para que nada se mueva debajo.
-- **D-6** La app de ventana usa las mismas partes (`viewSections`), en una columna.
+La primera disposición (foco, listas completas y dos grupos que rotaban) mezclaba criterios y se reemplazó el mismo día.
+
+- **D-1** Cada tarea va a un solo grupo (`build_daily_view.dart`). Lo no configurado se cuenta en «DESPUÉS».
+- **D-2** «HOY» a lo ancho, en letra grande y con el plazo delante; debajo tres columnas y un pie en chico. La tarjeta
+  usa 0,7 del ancho; la tarjeta «Ahora» conserva media pantalla.
+- **D-3** El reparto lo decide Dart (`newColumn`, `startsFooter`, `lines`, `large`); la extensión solo pinta.
+- **D-4** Los arranques de relleno se quitan solo en «POR DECIDIR» y solo en pantalla (`withoutFiller`).
+- **D-5** La app de ventana usa los mismos grupos (`viewSections`), en una columna.
+- **D-6** Sin tope en la prioridad alta ni rotación de ítems.
 
 ## Tareas
 
-- [x] Reglas nuevas en Dart y sus pruebas
-- [x] Claves `listasCompletas`, `listasResumidas` y `listasPorDecidir` en la configuración
-- [x] Tres columnas y títulos de lista cortados en dos líneas
+- [x] Grupos nuevos en Dart y sus pruebas
+- [x] Claves `listasEmpleo`, `listasCasa`, `listasPorDecidir`, `listasIdeas` y `listasResumidas`
+- [x] Disposición en la extensión
 - [x] Spec actualizada
-- [ ] Instalar (`tool/install_gnome_widget.sh`) y volver a iniciar sesión
+- [ ] Instalar (`tool/install_gnome_widget.sh`), volver a iniciar sesión y verlo
 
 ## Medido (2026-12-07, Shell sin pantalla a 1920x1200)
 
 | Caso | Alto disponible | Alto que pide |
 |------|-----------------|---------------|
-| Datos reales, tarjeta «Ahora» simple | 870 | 529 |
-| Ítems rotativos más largos, «Ahora» de tres entradas | 764 | 614 |
-| Además 8 filas con fecha y 12 títulos falsos | 764 | 854 |
+| Datos reales, tarjeta «Ahora» simple | 870 | 661 |
+| Datos reales, «Ahora» de tres entradas | 764 | 661 |
+| Además 8 filas falsas en «HOY» | 764 | 861 |
 
-Cuando no cabe, primero se cortan a una línea los títulos de lista y después se recorta el final de cada columna, sin
-aviso: las fechas más lejanas en la primera y «Para algún día» en la tercera.
+Cuando no cabe, primero «HOY» baja a una línea por ítem y después se recorta el pie, sin aviso.

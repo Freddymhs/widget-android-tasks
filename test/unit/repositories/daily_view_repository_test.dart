@@ -79,7 +79,9 @@ void main() {
             casesPrefix: 'caso-',
             presenteFile: '${root.path}/presente.md',
             hiddenLists: const {'Oculta'},
-            fullLists: const ['Completa'],
+            employmentLists: const {'Empleo'},
+            homeLists: const ['Casa'],
+            ideaLists: const ['Ideas'],
             summarizedLists: const ['Contada'],
             undecidedLists: const {'Triage'},
           );
@@ -100,7 +102,9 @@ void main() {
       snapshot.rules,
       const ListRules(
         hidden: {'Oculta'},
-        full: ['Completa'],
+        employment: {'Empleo'},
+        home: ['Casa'],
+        ideas: ['Ideas'],
         summarized: ['Contada'],
         undecided: {'Triage'},
       ),

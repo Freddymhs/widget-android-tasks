@@ -29,8 +29,7 @@ _Block _text(String kind, String text) => {'kind': kind, 'text': text};
 List<_Block> _section(ViewSection section) {
   final title = section.title;
   final note = section.note;
-  final footer = section.footer;
-  return [
+  final blocks = [
     if (title != null)
       {
         ..._text(BlockKind.heading, title),
@@ -38,18 +37,21 @@ List<_Block> _section(ViewSection section) {
       },
     if (note != null) _text(BlockKind.note, note),
     for (final row in section.rows) _row(row),
-    if (footer != null) _text(BlockKind.note, footer),
+  ];
+  if (!section.startsFooter) return blocks;
+  return [
+    {...blocks.first, 'startsFooter': true},
+    ...blocks.skip(1),
   ];
 }
 
 _Block _row(ViewRow row) {
-  final detail = row.detail;
   final side = row.side;
   return {
     ..._text(BlockKind.row, row.text),
-    if (detail != null) 'detail': detail,
     if (side != null) 'side': side,
     if (row.overdue) 'overdue': true,
-    if (row.clamp) 'clamp': true,
+    if (row.large) 'large': true,
+    'lines': row.lines,
   };
 }

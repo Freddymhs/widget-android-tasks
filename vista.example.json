@@ -3,9 +3,11 @@
   "casosPrefijo": "caso-",
   "presenteArchivo": "~/ruta/a/vistas/presente.md",
   "listasOcultas": ["Nombre de lista", "Proyecto / Sección"],
-  "listasCompletas": ["Lista cuyos títulos se ven todos"],
+  "listasEmpleo": ["Proyecto / Sección cuya prioridad alta va en EMPLEO"],
+  "listasCasa": ["Lista de casa y compras"],
+  "listasPorDecidir": ["Proyecto / Sección por decidir"],
+  "listasIdeas": ["Lista de capturas e ideas"],
   "listasResumidas": ["Proyecto / Sección que solo se cuenta"],
-  "listasPorDecidir": ["Proyecto / Sección que se ve de a una"],
   "avisosArchivo": "~/ruta/a/notificaciones.json",
   "modoArchivo": "~/ruta/a/mode.json"
 }
